@@ -62,4 +62,9 @@ tabla_ausentes <- data_seleccion %>%
 data_seleccion_NA <- data_seleccion %>%
   mutate(across(where(is.character), ~ ifelse(trimws(.) == "", NA, .)))
 
+# 6. Limpiar el data_seleccion_NA para omitir todos los valores NA y dejar la tabla limpia
 
+data_seleccion_limpio <- data_seleccion_NA %>%
+  na.omit(df)
+
+# 7. Exportar la tabla limpia para subirla a github y ya empezar a trabajar sobre ella
