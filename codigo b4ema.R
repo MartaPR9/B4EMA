@@ -67,4 +67,3 @@ data_seleccion_NA <- data_seleccion %>%
 data_seleccion_limpio <- data_seleccion_NA %>%
   na.omit(df)
 
-# 7. Exportar la tabla limpia para subirla a github y ya empezar a trabajar sobre ella
