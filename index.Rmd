@@ -8,7 +8,9 @@ output:
     toc_depth: 2
     number_sections: true
   html_document:
+    self_contained: true
     theme: flatly 
+    code_folding: hide
     toc: true
     toc_depth: 2
     number_sections: true
@@ -16,15 +18,25 @@ bibliography: Referencias.bib
 link-citations: true
 ---
 
-| Universidad de Córdoba | | Facultad de Ciencias|
-| :---: | :---: | :---: |
-| ![](Imagenes/Logo_UCO.png){width=30%} | Curso 2026/2027 <br><br> Asignatura: Computación, interpretación y presentación de datos en Biología | ![](Imagenes/Logo_FacCiencias.png){width=33%} |
+| Universidad de Córdoba |   | Facultad de Ciencias |
+|:----------------------:|:----------------------:|:----------------------:|
+| ![](Imagenes/Logo_UCO.png){width="30%"} | Curso 2026/2027 <br><br> Asignatura: Computación, interpretación y presentación de datos en Biología | ![](Imagenes/Logo_FacCiencias.png){width="33%"} |
 
+```{=html}
 <!-- Texto justificado en HTML (para que aparezca en el Github Pages)
-En el repositorio Github ignora los estilos y el texto entonces queda a la izquierda --> 
+En el repositorio Github ignora los estilos y el texto entonces queda a la izquierda -->
+```
+
+```{=html}
 <style>
-p {text-align: justify;}
-</style> 
+p { text-align: justify; }
+h1.title { color: #440154; }
+h1 { color: #31688e; }
+h2 { color: #21918c; }
+h3, h4 { color: #238a8d; }
+a { color: #21918c; }
+</style>
+```
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = knitr::is_html_output(), warning = FALSE, message = FALSE, fig.align = "center", out.width = "85%")
@@ -39,8 +51,8 @@ Los **trastornos genéticos** constituyen un amplio grupo de patologías origina
 
 Para desarrollar este proyecto, hemos empleado el dataset clínico ***Predict the genetic disorders dataset-of-genomes***, obtenido de la plataforma abierta *Kaggle*. Este conjunto reúne registros demográficos, hereditarios, clínicos y de laboratorio de pacientes pediátricos, divididos originalmente en dos archivos `.csv`:
 
-- **`test_genetic_disorders.csv`**: contiene variables clínicas y de identificación, pero carece de las etiquetas diagnósticas finales.
-- **`train_genetic_disorders.csv`**: incluye tanto las variables explicativas como el diagnóstico real confirmado (*Genetic Disorder* y *Disorder Subclass*).
+-   **`test_genetic_disorders.csv`**: contiene variables clínicas y de identificación, pero carece de las etiquetas diagnósticas finales.
+-   **`train_genetic_disorders.csv`**: incluye tanto las variables explicativas como el diagnóstico real confirmado (*Genetic Disorder* y *Disorder Subclass*).
 
 Teniendo en cuenta que nuestro objetivo es explorar asociaciones reales entre factores genéticos, clínicos y diagnósticos, **trabajamos exclusivamente con el conjunto de entrenamiento (`train_genetic_disorders.csv`)**, que cuenta originalmente con 22.083 observaciones y 45 variables.
 
@@ -53,15 +65,15 @@ Tras analizar los registros del dataset original, aplicamos un doble criterio me
 
 A nivel biomédico, ambas patologías representan modelos distintos de herencia y predisposición genética:
 
-- **Cáncer (`Cancer`)**: es una enfermedad multifactorial compleja en la que intervienen tanto alteraciones genéticas heredadas en genes de susceptibilidad como factores ambientales e inestabilidad genómica [@Genetic_disorder_cancer; @Cancer_hospital_mexico]. La identificación de antecedentes familiares en línea materna o paterna resulta clave para detectar síndromes de predisposición hereditaria y establecer estrategias de prevención precoz [@Consenso_cancer_sociedad_española].
-- **Neuropatía óptica hereditaria de Leber (`Leber's hereditary optic neuropathy`, LHON)**: es una enfermedad neurodegenerativa de **herencia mitocondrial** caracterizada por la pérdida aguda de la visión central debido a la degeneración de las células ganglionares de la retina [@Leber_hereditary_optic_neuropathy]. Clásicamente afecta con mayor frecuencia a varones jóvenes y presenta una marcada penetrancia incompleta, donde la edad de inicio y la expresión clínica están moduladas por factores genéticos y ambientales adicionales [@Manifestaciones_e_identificacion_Leber; @Cohorte_Swedish].
+-   **Cáncer (`Cancer`)**: es una enfermedad multifactorial compleja en la que intervienen tanto alteraciones genéticas heredadas en genes de susceptibilidad como factores ambientales e inestabilidad genómica [@Genetic_disorder_cancer; @Cancer_hospital_mexico]. La identificación de antecedentes familiares en línea materna o paterna resulta clave para detectar síndromes de predisposición hereditaria y establecer estrategias de prevención precoz [@Consenso_cancer_sociedad_española].
+-   **Neuropatía óptica hereditaria de Leber (`Leber's hereditary optic neuropathy`, LHON)**: es una enfermedad neurodegenerativa de **herencia mitocondrial** caracterizada por la pérdida aguda de la visión central debido a la degeneración de las células ganglionares de la retina [@Leber_hereditary_optic_neuropathy]. Clásicamente afecta con mayor frecuencia a varones jóvenes y presenta una marcada penetrancia incompleta, donde la edad de inicio y la expresión clínica están moduladas por factores genéticos y ambientales adicionales [@Manifestaciones_e_identificacion_Leber; @Cohorte_Swedish].
 
 ## Selección de variables y estructura del dataset limpio.
 
 De las 45 variables originales, realizamos una criba para conservar las **7 variables** con menor tasa de ausencia de datos y mayor relevancia clínica con el fin de explicar ambas patologías:
 
 | Variable | Tipo | Descripción biológica y clínica |
-|:-------------------|:-----------------|:---------------------------------|
+|:-------------------|:------------------|:---------------------------------|
 | `Disorder.Subclass` | Categórica | Diagnóstico específico del paciente (*Cancer* o *Leber's hereditary optic neuropathy*). |
 | `Patient.Age` | Numérica | Edad del paciente registrada en el momento del estudio (en años). |
 | `Gender` | Categórica | Sexo biológico del paciente (*Male* / *Female*). |
@@ -106,35 +118,41 @@ Como se observa, el conjunto final consta de **`r nrow(datos_limpios)`** pacient
 
 ## Hipótesis para la Neuropatía Óptica Hereditaria de Leber:
 
-### **Justificación biológica:**
+**Justificación biológica:**
 
 La neuropatía óptica hereditaria de Leber es un trastorno mitocondrial de transmisión exclusivamente materna, por lo que el perfil clínico y demográfico no debería condicionar la herencia del gen.
 
-### **Hipótesis nula:**
+Por tanto, la presencia del gen materno no debería depender de la edad, el género ni los recuentos sanguíneos del paciente. Aunque estos factores podrían influir en la edad de aparición o en la expresión de los síntomas, no determinan si la variante mitocondrial ha sido heredada.
+
+**Hipótesis nula:**
 
 La edad, el género y los recuentos sanguíneos no están asociados con presentar el gen hereditario materno.
 
-### **Hipótesis alternativa:**
+**Hipótesis alternativa:**
 
 Al menos una de estas variables sí se relaciona con la presencia del gen materno.
 
 ## Hipótesis para el Cáncer:
 
-### **Hipótesis nula:**
+**Justificación biológica:** El cáncer es una enfermedad multifactorial en la que intervienen tanto alteraciones genéticas como factores ambientales. Algunos casos pueden estar relacionados con variantes de predisposición heredadas de la madre o del padre, mientras que otros aparecen por mutaciones somáticas adquiridas durante la vida del paciente.
+
+Por ello, tiene sentido comprobar si los antecedentes genéticos maternos y paternos se relacionan con el cáncer, así como si la edad y los recuentos sanguíneos aportan información adicional sobre esta patología.
+
+**Hipótesis nula:**
 
 No existe relación estadísticamente significativa entre las variables edad, variantes en genes maternos y paternos, recuento de glóbulos blancos y células sanguíneas sobre el Cáncer.
 
-### **Hipótesis alternativa:**
+**Hipótesis alternativa:**
 
 Existe relación estadísticamente significativa entre las variables edad, variantes en genes maternos y paternos, recuento de glóbulos blancos y células sanguíneas sobre el Cáncer.
 
 ## Hipótesis comparativa entre el Cáncer y la Neuropatía Óptica Hereditaria de Leber:
 
-### **Hipótesis nula:**
+**Hipótesis nula:**
 
 No existen diferencias estadísticamente significativas en el perfil demográfico (edad y género), hematológico (glóbulos rojos y blancos) ni hereditario (genes maternos y paternos) entre los pacientes con Cáncer y los pacientes con Neuropatía óptica hereditaria de Leber.
 
-### **Hipótesis alternativa:**
+**Hipótesis alternativa:**
 
 Existen diferencias estadísticamente significativas en al menos una de las variables clínicas, analíticas o hereditarias entre ambas patologías, reflejando mecanismos biológicos distintos.
 
@@ -146,19 +164,19 @@ Este trabajo se ha realizado a partir del conjunto de datos original [train_gene
 
 A partir de este conjunto de datos inicial y tras una criba previa de valores ausentes, se generó un archivo .csv limpio y filtrado con un total de `r nrow(datos_limpios)` registros correspondientes y las subclases *Leber's hereditary optic neuropathy* con `r sum(datos_limpios$Disorder.Subclass == "Leber's hereditary optic neuropathy")` casos y *Cancer* con `r sum(datos_limpios$Disorder.Subclass == "Cancer")` casos, conservando únicamente las variables seleccionadas para el análisis.
 
-- **`Disorder.Subclass`** : subclase del trastorno genético estudiado.
+-   **`Disorder.Subclass`** : subclase del trastorno genético estudiado.
 
-- **`Patient.Age`**: edad del paciente (variable numérica entera).
+-   **`Patient.Age`**: edad del paciente (variable numérica entera).
 
-- **`Gender`**: género registrado para el paciente.
+-   **`Gender`**: género registrado para el paciente.
 
-- **`Genes.in.mother.s.side`**: indica si se registra implicación genética por vía materna.
+-   **`Genes.in.mother.s.side`**: indica si se registra implicación genética por vía materna.
 
-- **`Paternal.gene`**: indica si se registra implicación de algún gen de origen paterno.
+-   **`Paternal.gene`**: indica si se registra implicación de algún gen de origen paterno.
 
-- **`Blood.cell.count..mcL`**: recuento de células sanguíneas en microlitros (variable numérica entera)
+-   **`Blood.cell.count..mcL`**: recuento de células sanguíneas en microlitros (variable numérica entera)
 
-- **`White.Blood.cell.coun..thousand.per.microliter.`**: recuento de leucocitos o glóbulos blancos en miles por microlitro (variable numérica continua).
+-   **`White.Blood.cell.coun..thousand.per.microliter.`**: recuento de leucocitos o glóbulos blancos en miles por microlitro (variable numérica continua).
 
 El archivo reúne tanto variables categóricas como numéricas sobre una muestra pediátrica de entre `r min(datos_limpios$Patient.Age)` y `r max(datos_limpios$Patient.Age)` años (con una media de `r round(mean(datos_limpios$Patient.Age), 2)` años). Todo el manejo de datos y la redacción se han desarollado en R y R Markdown (apoyándonos en paquetes como dplyr, knitr y ggplot2).
 
@@ -203,11 +221,11 @@ knitr::kable(
 
 Lo que esta tabla representa es:
 
-- La edad se distribuye de manera equilibrada dentro de la muestra, ya que la mediana y la media tienen unos valores similares.
+-   La edad se distribuye de manera equilibrada dentro de la muestra, ya que la mediana y la media tienen unos valores similares.
 
-- En los glóbulos blancos la media y la mediana son ligeramente desiguales, lo que sugiere que algunos apcientes tienen unos datos más altos que otros.
+-   En los glóbulos blancos la media y la mediana son ligeramente desiguales, lo que sugiere que algunos apcientes tienen unos datos más altos que otros.
 
-- En las células sanguíneas todos los pacientes recogidos con cáncer tienen una cantidad similar, lo que sugiere unan falta de variabilidad entre los individuos en cuanto a las células sanguíneas.
+-   En las células sanguíneas todos los pacientes recogidos con cáncer tienen una cantidad similar, lo que sugiere unan falta de variabilidad entre los individuos en cuanto a las células sanguíneas.
 
 #### Relación entre la herencia genética materna y paterna.
 
@@ -248,6 +266,7 @@ knitr::kable(tabla_herencia, align = "c", caption = "Tabla 3. Herencia materna f
 En la tabla de contingencia y el gráfico obtenida se observa que la mayoría de los pacientes no registra variantes en ninguno de los dos progenitores (**46 casos, 58,23 %**), mientras que cuando existe implicación genética esta suele presentarse de forma aislada: **20 pacientes (25,32 %)** presentan únicamente variante materna y **11 pacientes (13,92 %)** únicamente variante paterna. Por el contrario, la coincidencia simultánea de variantes maternas y paternas es minoritaria (**2 casos, 2,53 %**), lo que en el gráfico de proporciones se traduce en un porcentaje cercano al 9–10 % dentro del grupo con variante materna frente a aproximadamente un 19–20 % de variante paterna entre quienes no tienen variante materna.
 
 <details>
+
 <summary><strong> Ver salida completa de R: Fisher y chi-cuadrado</strong></summary>
 
 ```{r test_de_Fisher}
@@ -263,7 +282,6 @@ chisq.test(tabla_herencia)
 Al evaluar estadísticamente esta relación, el bajo número de observaciones en la casilla conjunta (con una frecuencia esperada inferior a 5) utilizamos la **prueba exacta de Fisher**, aproyándonos en la prueba de **chi-cuadrado (**$\chi^2$).
 
 Tanto la prueba exacta de Fisher ($p = 0,3338$, *odds ratio* $= 0,42$) como el contraste de chi-cuadrado ($p > 0,05$, con la correspondiente advertencia de R por baja frecuencia esperada) indican que no existe asociación estadísticamente significativa entre la herencia materna y la paterna en los pacientes con cáncer analizados.
-
 
 #### Distribución del recuento de glóbulos blancos según los antecedentes genéticos.
 
@@ -363,6 +381,7 @@ modelo_glm_cancer <- glm(
 ```
 
 <details>
+
 <summary><strong> Ver salida completa de R: GLM del cáncer </strong></summary>
 
 ```{r resumen_modelo, echo=FALSE}
@@ -385,7 +404,7 @@ modelo_pasoapaso_cancer <- step(modelo_glm_cancer, direction = "both", trace = F
 summary(modelo_pasoapaso_cancer)
 ```
 
-</details> 
+</details>
 
 Al ajustar el modelo lineal generalizado (GLM) binomial para estudiar el **Cáncer** junto con todas las variables de la hipótesis ($n = 567$, `AIC = r round(AIC(modelo_glm_cancer), 2)`), el modelo mejora frente al modelo nulo.
 
@@ -393,7 +412,7 @@ Además, al simplificar el ajuste dejando únicamente las variables maternas y p
 
 Tanto las **variantes genéticas maternas** ($\beta = -2,14$, $p = 2,03 \times 10^{-13}$) como las **variantes genéticas paternas** ($\beta = -2,12$, $p = 2,41 \times 10^{-10}$) son estadísticamente muy significativas. A nivel biológico, el signo negativo tiene sentido porque se compara el cáncer frente a otros trastornos genéticos donde la herencia familiar directa es muy habitual; en cambio, muchos cánceres —especialmente en edades tempranas— suelen deberse a mutaciones somáticas *de novo* y no tanto a variantes heredadas de los padres.
 
-Por el contrario, la **edad** ($p = 0,462$), el **recuento de glóbulos blancos** ($p = 0,501$) y el **recuento de células sanguíneas** ($p = 0,316$) no resultan estadísticamente significativos. 
+Por el contrario, la **edad** ($p = 0,462$), el **recuento de glóbulos blancos** ($p = 0,501$) y el **recuento de células sanguíneas** ($p = 0,316$) no resultan estadísticamente significativos.
 
 Esto encaja con que en este grupo de edad las diferencia son mínimos y que los recuentos sanguíneos generales no suelen alterarse de forma clara ni constante por el simple hecho de tener cáncer.
 
@@ -529,6 +548,7 @@ conjunto_chisq %>%
 ```
 
 <details>
+
 <summary><strong>Ver salida completa de R: tests de independencia en LHON</strong></summary>
 
 ```{r test de independencia}
@@ -544,6 +564,7 @@ print(chisq_madre_genero)
 chisq_padre_genero <- chisq.test(valores_paternos, valores_genero)
 print(chisq_padre_genero)
 ```
+
 </details>
 
 Todos los cruces entre el gen materno, el gen paterno y el género arrojaron valores de $p > 0,05$. Por tanto, no se rechaza la hipótesis nula: la presencia del gen hereditario materno es independiente del sexo biológico del paciente y de la presencia de variantes en el gen paterno.
@@ -590,6 +611,7 @@ conjunto_ttest_padre %>%
 ```
 
 <details>
+
 <summary><strong>Ver salida completa de R: t de Student en LHON</strong></summary>
 
 ```{r t-test}
@@ -621,6 +643,7 @@ Al comparar las medias de **edad, glóbulos rojos y glóbulos blancos** según l
 Para responder de forma conjunta a la hipótesis principal, las pruebas de correlación y regresión lineal simple (lm) se omitieron debido a que la variable respuesta (`Genes.in.mother.s.side`) es una variable categórica binaria (`Yes/No`). Dado que la **patología es mitocondrial y de transmisión exclusivamente materna**, lo más coherente es ajustar un modelo lineal generalizado (GLM) de familia binomial para comprobar si la edad, el género y los recuentos sanguíneos explican de manera multivariante la presencia del gen materno (omitiendo el modelo para el gen paterno).
 
 <details>
+
 <summary><strong>Ver salida completa de R: GLM de LHON</strong></summary>
 
 ```{r ajuste glm, echo=TRUE}
@@ -633,11 +656,11 @@ summary(modelo_glm_madre)
 
 Al evaluar los resultados del modelo de regresión logística (AIC = `r round(AIC(modelo_glm_madre), 2)`), ninguna de las variables explicativas resultó estadísticamente significativa (p \< 0.05):
 
-- **Edad (`Patient.Age`):** $p = 0,755$
-- **Género femenino (`GenderFemale`):** $p = 0,090$
-- **Género masculino (`GenderMale`):** $p = 0,710$
-- **Glóbulos rojos (`Blood.cell.count..mcL.`):** $p = 0,949$
-- **Glóbulos blancos (`White.Blood.cell.count..thousand.per.microliter.`):** $p = 0,199$
+-   **Edad (`Patient.Age`):** $p = 0,755$
+-   **Género femenino (`GenderFemale`):** $p = 0,090$
+-   **Género masculino (`GenderMale`):** $p = 0,710$
+-   **Glóbulos rojos (`Blood.cell.count..mcL.`):** $p = 0,949$
+-   **Glóbulos blancos (`White.Blood.cell.count..thousand.per.microliter.`):** $p = 0,199$
 
 Dado que se toma por defecto la categoría **Ambiguous** como nivel de referencia (por orden alfabético), el modelo compara frente a ella tanto la categoría **Female** ($p = 0,090$) como **Male** ($p = 0,710$). Al ser ambos valores de $p > 0,05$, se confirma que **no existen diferencias estadísticamente significativas** según el género en la probabilidad de heredar el gen materno, respaldando la hipótesis nula.
 
@@ -729,10 +752,10 @@ datos_limpios %>%
 
 En estos diagramas, se aprecian dos comportamientos claramente diferenciados entre las variables demográficas y las genéticas:
 
-- **Homogeneidad en el sexo biológico**: las barras correspondientes al Cáncer y a la Neuropatía óptica hereditaria de Leber presentan prácticamente la **misma altura** en sus tres franjas (`Ambiguous`, `Female` y `Male`), repartiéndose cada categoría en torno a un tercio del total en ambas patologías.
-- **Inversión marcada en la carga genética parental:** tanto en el gen materno como en el paterno, las proporciones se invierten por completo al comparar ambas enfermedades. Mientras que en la **Neuropatía de Leber** predomina de forma mayoritaria el bloque correspondiente a la presencia de variante genética (`Yes`), en el **Cáncer** ocurre justo lo contrario, dominando ampliamente el bloque de ausencia de antecedentes (`No`).
+-   **Homogeneidad en el sexo biológico**: las barras correspondientes al Cáncer y a la Neuropatía óptica hereditaria de Leber presentan prácticamente la **misma altura** en sus tres franjas (`Ambiguous`, `Female` y `Male`), repartiéndose cada categoría en torno a un tercio del total en ambas patologías.
+-   **Inversión marcada en la carga genética parental:** tanto en el gen materno como en el paterno, las proporciones se invierten por completo al comparar ambas enfermedades. Mientras que en la **Neuropatía de Leber** predomina de forma mayoritaria el bloque correspondiente a la presencia de variante genética (`Yes`), en el **Cáncer** ocurre justo lo contrario, dominando ampliamente el bloque de ausencia de antecedentes (`No`).
 
-Para comprobar si estas diferencias visuales en la carga hereditaria son estadísticamente significativas y confirmar que la distribución por género es realmente independiente de la patología, se aplicó a continuación el contraste de independencia de **chi-cuadrado ($\chi^2$)** sobre sus respectivas tablas de contingencia:
+Para comprobar si estas diferencias visuales en la carga hereditaria son estadísticamente significativas y confirmar que la distribución por género es realmente independiente de la patología, se aplicó a continuación el contraste de independencia de **chi-cuadrado (**$\chi^2$) sobre sus respectivas tablas de contingencia:
 
 ```{r chiqtest_comparacion}
 chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Gender))
@@ -742,13 +765,13 @@ chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Genes.in.mother.
 chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Paternal.gene))
 ```
 
-Los resultados muestran un contraste muy claro entre las variables demográficas y las genéticas: 
+Los resultados muestran un contraste muy claro entre las variables demográficas y las genéticas:
 
-- **Género** (`Gender`): el test de chi-cuadrado arroja un valor de $p = 0,9837$ ($\chi^2 = 0,03$), confirmando que la distribución por sexo es homogénea en ambas enfermedades (en torno al 30 % de mujeres, 33 % de hombres y 36 % de registro ambiguo en ambos grupos).
+-   **Género** (`Gender`): el test de chi-cuadrado arroja un valor de $p = 0,9837$ ($\chi^2 = 0,03$), confirmando que la distribución por sexo es homogénea en ambas enfermedades (en torno al 30 % de mujeres, 33 % de hombres y 36 % de registro ambiguo en ambos grupos).
 
-- **Gen materno** (`Genes.in.mother.s.side`): existe una diferencia estadísticamente muy significativa ($p = < 2.2 \times 10^{-16}$, $\chi^2 = 74,55$). Mientras que en la Neuropatía de Leber el 76,64 % de los pacientes (374 de 488) presenta implicación genética materna, en el Cáncer solo ocurre en el 27,85 % (22 de 79).
+-   **Gen materno** (`Genes.in.mother.s.side`): existe una diferencia estadísticamente muy significativa ($p = < 2.2 \times 10^{-16}$, $\chi^2 = 74,55$). Mientras que en la Neuropatía de Leber el 76,64 % de los pacientes (374 de 488) presenta implicación genética materna, en el Cáncer solo ocurre en el 27,85 % (22 de 79).
 
-- **Gen paterno** (`Paternal.gene`): igualmente se observa una asociación altamente significativa ($p = 5,15 \times 10^{-14}$, $\chi^2 = 56,67$). El 62,50 % de los pacientes con Leber (305 de 488) registra variantes paternas frente a apenas el 16,46 % en Cáncer (13 de 79).
+-   **Gen paterno** (`Paternal.gene`): igualmente se observa una asociación altamente significativa ($p = 5,15 \times 10^{-14}$, $\chi^2 = 56,67$). El 62,50 % de los pacientes con Leber (305 de 488) registra variantes paternas frente a apenas el 16,46 % en Cáncer (13 de 79).
 
 #### Comparación de las variables numéricas: edad y recuentos hematológicos.
 
@@ -791,9 +814,10 @@ Al interpretar los tres gráficos resultantes, se observa que tanto la posición
 
 **Interpretación**
 
-Para comprobar de manera objetiva si las ligeras diferencias visuales apreciadas entre las medianas y la dispersión de los grupos son estadísticamente significativas o se deben simplemente a la variabilidad natural de la muestra, se realiza un contraste de hipótesis comparando las medias de cada variable entre ambas patologías mediante la prueba ***t* de Student** (`t.test()`):
+Para comprobar de manera objetiva si las ligeras diferencias visuales apreciadas entre las medianas y la dispersión de los grupos son estadísticamente significativas o se deben simplemente a la variabilidad natural de la muestra, se realiza un contraste de hipótesis comparando las medias de cada variable entre ambas patologías mediante la prueba ***t*** **de Student** (`t.test()`):
 
 <details>
+
 <summary><strong>Ver salida completa de R: t de Student entre patologías</strong></summary>
 
 ```{r comparacion_ttests}
@@ -806,7 +830,7 @@ t.test(White.Blood.cell.count..thousand.per.microliter. ~ Disorder.Subclass, dat
 
 </details>
 
-Al analizar los resultados de las pruebas *t* de Student, se comprueba que **no existen diferencias estadísticamente significativas ($p > 0,05$) entre el Cáncer y la Neuropatía óptica hereditaria de Leber** en ninguna de las tres variables numéricas evaluadas, observándose además que en todos los casos el intervalo de confianza al 95% incluye el cero y que las cajas y nubes de puntos de los gráficos se solapan casi por completo. En concreto, la **edad media** es ligeramente superior en los pacientes con cáncer (**7,52 años**) frente a los diagnosticados con Leber (**6,80 años**), pero esta diferencia de apenas 0,72 años entra dentro de la variabilidad normal de la muestra ($t = 1,43$, $p = 0,1551$, IC 95%: $[-0,28; 1,73]$). De igual modo, los parámetros hematológicos muestran valores prácticamente idénticos en ambas enfermedades: el **recuento de glóbulos rojos** presenta una media de **4,87 mcL** en cáncer frente a **4,90 mcL** en Leber ($t = -1,34$, $p = 0,1836$, IC 95%: $[-0,07; 0,01]$), y el **recuento de glóbulos blancos** se sitúa en una media de **7,78 miles/µL** en cáncer frente a **7,46 miles/µL** en Leber ($t = 0,92$, $p = 0,3605$, IC 95%: $[-0,36; 0,98]$). Para nuestro proyecto, esto demuestra que el perfil demográfico etario y las analíticas sanguíneas rutinarias son indistinguibles entre ambos grupos, por lo que no sirven como criterio clínico para diferenciar ambas patologías ni sugieren una alteración hematológica propia de una frente a la otra, cobrando aún más peso las diferencias genéticas halladas previamente.
+Al analizar los resultados de las pruebas *t* de Student, se comprueba que **no existen diferencias estadísticamente significativas (**$p > 0,05$) entre el Cáncer y la Neuropatía óptica hereditaria de Leber en ninguna de las tres variables numéricas evaluadas, observándose además que en todos los casos el intervalo de confianza al 95% incluye el cero y que las cajas y nubes de puntos de los gráficos se solapan casi por completo. En concreto, la **edad media** es ligeramente superior en los pacientes con cáncer (**7,52 años**) frente a los diagnosticados con Leber (**6,80 años**), pero esta diferencia de apenas 0,72 años entra dentro de la variabilidad normal de la muestra ($t = 1,43$, $p = 0,1551$, IC 95%: $[-0,28; 1,73]$). De igual modo, los parámetros hematológicos muestran valores prácticamente idénticos en ambas enfermedades: el **recuento de glóbulos rojos** presenta una media de **4,87 mcL** en cáncer frente a **4,90 mcL** en Leber ($t = -1,34$, $p = 0,1836$, IC 95%: $[-0,07; 0,01]$), y el **recuento de glóbulos blancos** se sitúa en una media de **7,78 miles/µL** en cáncer frente a **7,46 miles/µL** en Leber ($t = 0,92$, $p = 0,3605$, IC 95%: $[-0,36; 0,98]$). Para nuestro proyecto, esto demuestra que el perfil demográfico etario y las analíticas sanguíneas rutinarias son indistinguibles entre ambos grupos, por lo que no sirven como criterio clínico para diferenciar ambas patologías ni sugieren una alteración hematológica propia de una frente a la otra, cobrando aún más peso las diferencias genéticas halladas previamente.
 
 #### Conclusión del análisis comparativo y relación entre ambas enfermedades.
 
@@ -814,28 +838,42 @@ En conjunto, los resultados permiten **rechazar parcialmente la hipótesis nula*
 
 Desde una perspectiva biológica, este comportamiento es plenamente coherente con la naturaleza de ambas patologías:
 
-- **Divergencia en el mecanismo genético**: La Neuropatía óptica de Leber es un trastorno mitocondrial de base estrictamente hereditaria (donde más de tres cuartas partes de los pacientes registran antecedentes maternos), mientras que el Cáncer en edad pediátrica suele responder mayoritariamente a mutaciones somáticas adquiridas (de novo) y factores multifactoriales, lo que explica la baja proporción de antecedentes parentales registrados (72,15 % sin gen materno y 83,54 % sin gen paterno).
+-   **Divergencia en el mecanismo genético**: La Neuropatía óptica de Leber es un trastorno mitocondrial de base estrictamente hereditaria (donde más de tres cuartas partes de los pacientes registran antecedentes maternos), mientras que el Cáncer en edad pediátrica suele responder mayoritariamente a mutaciones somáticas adquiridas (de novo) y factores multifactoriales, lo que explica la baja proporción de antecedentes parentales registrados (72,15 % sin gen materno y 83,54 % sin gen paterno).
 
-- **Similitud en los parámetros analíticos generales**: El hecho de que los recuentos de glóbulos rojos y leucocitos no permitan discriminar entre ambas enfermedades confirma que las analíticas sanguíneas básicas carecen de especificidad diagnóstica frente a estas patologías, siendo indispensable recurrir a pruebas moleculares y de secuenciación genética específica.
+-   **Similitud en los parámetros analíticos generales**: El hecho de que los recuentos de glóbulos rojos y leucocitos no permitan discriminar entre ambas enfermedades confirma que las analíticas sanguíneas básicas carecen de especificidad diagnóstica frente a estas patologías, siendo indispensable recurrir a pruebas moleculares y de secuenciación genética específica.
 
 # Conclusiones generales.
-- En **LHON**, la edad, el género y los recuentos sanguíneos no se asocian con la presencia del gen materno, en cherencia con su herencia mitocondrial exclusivamente materna.
-- El **cáncer**, los antecedentes genéticos maternos y paterno muestran una relación significativa dentri del modelo conjunto, mientras que la edad y los recuentos sanguíneos no aportan diferencias significativas.
-- Al comparar ambas patologías, el componente hereditario las diferencia claramente, pero su perfil demográfico y hematológico básico es muy similar.
 
-# Declaración del uso de Inteligencia Artificial. 
-Durante la elaboración de este trabajo se utilizó una herramienta de inteligencia artificial como apoyo para revisar la presentación del documento en RMarkdown, resolver errores, mejorar el formato de tablas y figuras y corregir erratas. También ayudó a detectar algunas inconsistencias entre el texto y los análisis realizados. 
-Sin embargo, la selección de las variables, los análisis estadísticos y la interpretación de los resultados fueron realizados y comprobados por las propias autoras del proyecto.
+-   En **LHON**, la edad, el género y los recuentos sanguíneos no se asocian con la presencia del gen materno, en cherencia con su herencia mitocondrial exclusivamente materna.
+-   El **cáncer**, los antecedentes genéticos maternos y paterno muestran una relación significativa dentri del modelo conjunto, mientras que la edad y los recuentos sanguíneos no aportan diferencias significativas.
+-   Al comparar ambas patologías, el componente hereditario las diferencia claramente, pero su perfil demográfico y hematológico básico es muy similar.
+
+# Declaración del uso de Inteligencia Artificial.
+
+Durante la elaboración de este trabajo se utilizó una herramienta de inteligencia artificial como apoyo para revisar la presentación del documento en RMarkdown, resolver errores, mejorar el formato de tablas y figuras y corregir erratas. También ayudó a detectar algunas inconsistencias entre el texto y los análisis realizados. Sin embargo, la selección de las variables, los análisis estadísticos y la interpretación de los resultados fueron realizados y comprobados por las propias autoras del proyecto.
+
+La herramienta de inteligencia artificial empleada fue ***Muse Spark 1.3***, un modelo desarrollado por Meta y utilizado a través de la plataforma Muse [@Meta_Muse_Spark_2026]. Su uso se limitó a tareas de apoyo relacionadas con la presentación, revisión y corrección del documento, así como la resolución de problemas técnicos durante su elaboración y publicación. Todas las sugerencias proporcionadas por la  herramienta fueron revisadas y valoradas críticamente por las autoras antes de ser incorporadas al trabajo, por lo que la inteligencia artificial no sustituyó el criterio científico. 
 
 # Referencias.
+
 ::: {#refs}
 :::
 
+**Paquetes de R utilizados**
+
+-   [@ggplot2]
+
+-   [@dplyr]
+
+-   [@knitr]
+
+-   [@usethis]
+
+-   [@gitcreds]
+
 # Información de la sesión.
+
 ```{r informacion}
 Info_sesion <- sessionInfo()
 print(Info_sesion)
 ```
-
-
-
