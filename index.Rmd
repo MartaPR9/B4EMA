@@ -3,12 +3,12 @@ title: "**B4. Predict the genetic disorders dataset-of genomes**"
 author: "Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín"
 date: "`r Sys.Date()`"
 output:
-  html_document:
-    theme: flatly 
+  github_document:
     toc: true
     toc_depth: 2
     number_sections: true
-  github_document:
+  html_document:
+    theme: flatly 
     toc: true
     toc_depth: 2
     number_sections: true
@@ -456,50 +456,39 @@ knitr::kable(
 
 Para visualizar de forma clara la distribución individual de cada variable, se representaron diagramas de barras para las **variables categóricas** (`Gender`, `Genes.in.mother.s.side` y `Paternal.gene`) y diagramas de cajas (boxplots) para las **variables numéricas** (`Patient.Age`, `Blood.cell.count..mcL.` y `White.Blood.cell.count..thousand.per.microliter.`)
 
-```{r graficos descriptivos leber, echo=FALSE, fig.align='center', out.width="60%", fig.cap=c("Gráfico 4. Distribución por género en pacientes con LHON.", "Gráfico 5. Presencia de gen materno en pacientes con LHON.", "Gráfico 6. Presencia de gen paterno en pacientes con LHON.", "Gráfico 7. Distribución de la edad en pacientes con LHON.", "Gráfico 8. Recuento de glóbulos rojos en pacientes con LHON.", "Gráfico 9. Recuento de glóbulos blancos en pacientes con LHON.")}
+```{r graficos_descriptivos_leber, echo=FALSE, fig.align='center', out.width="85%", fig.cap=c("Gráfico 4. Distribución de las variables categóricas en pacientes con LHON.", "Gráfico 5. Distribución de las variables numéricas en pacientes con LHON.")}
 
-datos_leber %>%
-  ggplot(aes(x = Gender, fill = Gender)) +
+# conjunyo 1 para variables categóricas (barras)
+
+conjunto_cat <- bind_rows(
+  datos_leber %>% transmute(Variable = "Género", Categoria = as.character(Gender)),
+  datos_leber %>% transmute(Variable = "Gen materno", Categoria = as.character(Genes.in.mother.s.side)),
+  datos_leber %>% transmute(Variable = "Gen paterno", Categoria = as.character(Paternal.gene)))
+
+conjunto_cat %>%
+  ggplot(aes(x = Categoria, fill = Categoria)) +
   geom_bar() +
+  facet_wrap(~ Variable, scales = "free_x") +
   scale_fill_viridis_d(option = "viridis") +
-  labs(title = "Distribución por género (LHON)", x = "Género", y = "Frecuencia") +
+  labs(title = "Variables demográficas y genéticas (LHON)", x = "", y = "Frecuencia") +
   theme_minimal() +
   theme(legend.position = "none")
 
-datos_leber %>%
-  ggplot(aes(x = Genes.in.mother.s.side, fill = Genes.in.mother.s.side)) +
-  geom_bar() +
-  scale_fill_viridis_d(option = "viridis") +
-  labs(title = "Presencia de gen materno (LHON)", x = "Gen materno", y = "Frecuencia") +
+# conjunto 2 para variables numéricas (boxplots)
+
+conjunto_num <- bind_rows(
+  datos_leber %>% transmute(Variable = "Edad (años)", Valor = Patient.Age),
+  datos_leber %>% transmute(Variable = "Glóbulos rojos (mcL)", Valor = Blood.cell.count..mcL.),
+  datos_leber %>% transmute(Variable = "Glóbulos blancos (miles/µL)", Valor = White.Blood.cell.count..thousand.per.microliter.))
+
+conjunto_num %>%
+  ggplot(aes(x = "", y = Valor, fill = Variable)) +
+  geom_boxplot(alpha = 0.85) +
+  facet_wrap(~ Variable, scales = "free_y") +
+  scale_fill_viridis_d(option = "viridis", end = 0.85) +
+  labs(title = "Variables clínicas y hematológicas (LHON)", x = "", y = "Valor") +
   theme_minimal() +
   theme(legend.position = "none")
-
-datos_leber %>%
-  ggplot(aes(x = Paternal.gene, fill = Paternal.gene)) +
-  geom_bar() +
-  scale_fill_viridis_d(option = "viridis") +
-  labs(title = "Presencia de gen paterno (LHON)", x = "Gen paterno", y = "Frecuencia") +
-  theme_minimal() +
-  theme(legend.position = "none")
-
-# Diagramas de cajas (boxplots) para variables numéricas
-datos_leber %>%
-  ggplot(aes(x = "Pacientes", y = Patient.Age)) +
-  geom_boxplot(fill = "#31688E", alpha = 0.8) +
-  labs(title = "Distribución de la edad (LHON)", x = "", y = "Edad (años)") +
-  theme_minimal()
-
-datos_leber %>%
-  ggplot(aes(x = "Pacientes", y = Blood.cell.count..mcL.)) +
-  geom_boxplot(fill = "#35B779", alpha = 0.8) +
-  labs(title = "Recuento de glóbulos rojos (LHON)", x = "", y = "Glóbulos rojos (mcL)") +
-  theme_minimal()
-
-datos_leber %>%
-  ggplot(aes(x = "Pacientes", y = White.Blood.cell.count..thousand.per.microliter.)) +
-  geom_boxplot(fill = "#FDE725", alpha = 0.8) +
-  labs(title = "Recuento de glóbulos blancos (LHON)", x = "", y = "Glóbulos blancos (miles/ul)") +
-  theme_minimal()
 ```
 
 **Lo que este análisis descriptivo representa es:**
@@ -514,60 +503,33 @@ Antes de aplicar los contrastes de hipótesis y el modelo de regresión logísti
 
 Posteriormente, para comprobar si la presencia del gen materno (`Genes.in.mother.s.side`) guarda relación con el gen paterno (`Paternal.gene`) o con el sexo biológico (`Gender`), se representaron diagramas de barras apiladas en proporciones (0–100 %) y se aplicó el test de independencia de chi-cuadrado.
 
-```{r graficos_chisq_leber, echo=FALSE, fig.align='center', out.width="60%", fig.cap=c("Gráfico 10. Herencia paterna según gen materno en pacientes con LHON.", "Gráfico 11. Distribución por género según gen materno en pacientes con LHON.", "Gráfico 12. Distribución por género según gen paterno en pacientes con LHON.")}
+```{r graficos_chisq_leber, echo=FALSE, fig.align='center', out.width="85%", fig.cap="Gráfico 6. Comparación de proporciones entre gen materno, gen paterno y género en pacientes con LHON."}
 datos_leber <- datos_leber %>%
-  mutate(Gender = as.factor(Gender),
+  mutate(
+    Gender = as.factor(Gender),
     Genes.in.mother.s.side = relevel(as.factor(Genes.in.mother.s.side), ref = "No"),
     Paternal.gene = relevel(as.factor(Paternal.gene), ref = "No"))
 
-# Extraer vectores de las variables categóricas
-valores_maternos <- datos_leber %>% 
-  pull(Genes.in.mother.s.side)
-valores_paternos <- datos_leber %>%
-  pull(Paternal.gene)
-valores_genero <- datos_leber %>%
-  pull(Gender)
+valores_maternos <- datos_leber %>% pull(Genes.in.mother.s.side)
+valores_paternos <- datos_leber %>% pull(Paternal.gene)
+valores_genero <- datos_leber %>% pull(Gender)
 
-# Gráfica gen materno vs gen paterno
-datos_leber %>%
-  ggplot(aes(x = Genes.in.mother.s.side, fill = Paternal.gene)) +
+conjunto_chisq <- bind_rows(
+  datos_leber %>% transmute(Cruce = "Gen paterno según gen materno", X = Genes.in.mother.s.side, Relleno = Paternal.gene),
+  datos_leber %>% transmute(Cruce = "Género según gen materno", X = Genes.in.mother.s.side, Relleno = Gender),
+  datos_leber %>% transmute(Cruce = "Género según gen paterno", X = Paternal.gene, Relleno = Gender))
+
+conjunto_chisq %>%
+  ggplot(aes(x = X, fill = Relleno)) +
   geom_bar(position = "fill", alpha = 0.9) +
+  facet_wrap(~ Cruce, scales = "free_x") +
   scale_y_continuous(labels = scales::percent) +
   scale_fill_viridis_d(option = "viridis") +
-  labs(title = "Herencia paterna según gen materno", x = "Gen materno", y = "Porcentaje (%)") +
+  labs(title = "Distribución porcentual según antecedentes genéticos",
+    x = "Presencia del gen (No / Yes)",
+    y = "Porcentaje (%)",
+    fill = "Categoría") +
   theme_minimal()
-
-# Gráfica gen materno vs género
-datos_leber %>%
-  ggplot(aes(x = Genes.in.mother.s.side, fill = Gender)) +
-  geom_bar(position = "fill", alpha = 0.9) +
-  scale_y_continuous(labels = scales::percent) +
-  scale_fill_viridis_d(option = "viridis") +
-  labs(title = "Distribución por género según gen materno", x = "Gen materno", y = "Porcentaje (%)") +
-  theme_minimal()
-
-# Gráfica gen paterno vs género
-datos_leber %>%
-  ggplot(aes(x = Paternal.gene, fill = Gender)) +
-  geom_bar(position = "fill", alpha = 0.9) +
-  scale_y_continuous(labels = scales::percent) +
-  scale_fill_viridis_d(option = "viridis") +
-  labs(title = "Distribución por género según gen paterno", x = "Gen paterno", y = "Porcentaje (%)") +
-  theme_minimal()
-```
-
-```{r test de independencia}
-# Test de independencia gen materno vs gen paterno
-chisq_genes <- chisq.test(valores_maternos, valores_paternos)
-print(chisq_genes)
-
-# Test de independencia gen materno vs género
-chisq_madre_genero <- chisq.test(valores_maternos, valores_genero)
-print(chisq_madre_genero)
-
-# Test de independencia gen paterno vs género
-chisq_padre_genero <- chisq.test(valores_paternos, valores_genero)
-print(chisq_padre_genero)
 ```
 
 Todos los cruces entre el gen materno, el gen paterno y el género arrojaron valores de $p > 0,05$. Por tanto, no se rechaza la hipótesis nula: la presencia del gen hereditario materno es independiente del sexo biológico del paciente y de la presencia de variantes en el gen paterno.
@@ -578,62 +540,37 @@ Una vez evaluadas las variables categóricas, el siguiente paso consiste en **an
 
 Para explorar visualmente estas comparaciones se emplearon diagramas de cajas con dispersión de puntos (`geom_jitter()`), seguidos de la prueba (`t.test()`):
 
-```{r graficos_ttest_leber, echo=FALSE, fig.align='center', out.width="60%", fig.cap=c("Gráfico 13. Edad según gen materno en pacientes con LHON.", "Gráfico 14. Edad según gen paterno en pacientes con LHON.", "Gráfico 15. Recuento de glóbulos rojos según gen materno en pacientes con LHON.", "Gráfico 16. Recuento de glóbulos rojos según gen paterno en pacientes con LHON.", "Gráfico 17. Recuento de glóbulos blancos según gen materno en pacientes con LHON.", "Gráfico 18. Recuento de glóbulos blancos según gen paterno en pacientes con LHON.")}
+```{r graficos_ttest_leber, echo=FALSE, fig.align='center', out.width="85%", fig.cap=c("Gráfico 7. Comparación de edad, glóbulos rojos y glóbulos blancos según gen materno en pacientes con LHON.", "Gráfico 8. Comparación de edad, glóbulos rojos y glóbulos blancos según gen paterno en pacientes con LHON.")}
+# conjunto 1 para variables numéricas según gen materno
+conjunto_ttest_madre <- bind_rows(
+  datos_leber %>% transmute(Gen = Genes.in.mother.s.side, Variable = "Edad (años)", Valor = Patient.Age),
+  datos_leber %>% transmute(Gen = Genes.in.mother.s.side, Variable = "Glóbulos rojos (mcL)", Valor = Blood.cell.count..mcL.),
+  datos_leber %>% transmute(Gen = Genes.in.mother.s.side, Variable = "Glóbulos blancos (miles/µL)", Valor = White.Blood.cell.count..thousand.per.microliter.))
 
-# Edad vs gen materno y paterno
-datos_leber %>%
-  ggplot(aes(x = Genes.in.mother.s.side, y = Patient.Age, color = Genes.in.mother.s.side)) +
-  geom_boxplot(show.legend = FALSE, outlier.shape = NA) +
-  geom_jitter(width = 0.3, alpha = 0.4) +
+conjunto_ttest_madre %>%
+  ggplot(aes(x = Gen, y = Valor, color = Gen)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.25, alpha = 0.35, size = 1) +
+  facet_wrap(~ Variable, scales = "free_y") +
   scale_color_viridis_d(option = "viridis", end = 0.8) +
-  labs(title = "Edad según gen materno", x = "Gen materno", y = "Edad (años)") +
+  labs(title = "Variables numéricas según gen materno", x = "Gen materno", y = "Valor") +
   theme_minimal() +
   theme(legend.position = "none")
 
-datos_leber %>%
-  ggplot(aes(x = Paternal.gene, y = Patient.Age, color = Paternal.gene)) +
-  geom_boxplot(show.legend = FALSE, outlier.shape = NA) +
-  geom_jitter(width = 0.3, alpha = 0.4) +
-  scale_color_viridis_d(option = "viridis", end = 0.8) +
-  labs(title = "Edad según gen paterno", x = "Gen paterno", y = "Edad (años)") +
-  theme_minimal() +
-  theme(legend.position = "none")
+# conjunto 2 para variables numéricas según gen paterno
+conjunto_ttest_padre <- bind_rows(
+  datos_leber %>% transmute(Gen = Paternal.gene, Variable = "Edad (años)", Valor = Patient.Age),
+  datos_leber %>% transmute(Gen = Paternal.gene, Variable = "Glóbulos rojos (mcL)", Valor = Blood.cell.count..mcL.),
+  datos_leber %>% transmute(Gen = Paternal.gene, Variable = "Glóbulos blancos (miles/µL)", Valor = White.Blood.cell.count..thousand.per.microliter.)
+)
 
-# Glóbulos rojos vs gen materno y paterno
-datos_leber %>%
-  ggplot(aes(x = Genes.in.mother.s.side, y = Blood.cell.count..mcL., color = Genes.in.mother.s.side)) +
-  geom_boxplot(show.legend = FALSE, outlier.shape = NA) +
-  geom_jitter(width = 0.3, alpha = 0.4) +
+conjunto_ttest_padre %>%
+  ggplot(aes(x = Gen, y = Valor, color = Gen)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.25, alpha = 0.35, size = 1) +
+  facet_wrap(~ Variable, scales = "free_y") +
   scale_color_viridis_d(option = "viridis", end = 0.8) +
-  labs(title = "Glóbulos rojos según gen materno", x = "Gen materno", y = "Células sanguíneas (mcL)") +
-  theme_minimal() +
-  theme(legend.position = "none")
-
-datos_leber %>%
-  ggplot(aes(x = Paternal.gene, y = Blood.cell.count..mcL., color = Paternal.gene)) +
-  geom_boxplot(show.legend = FALSE, outlier.shape = NA) +
-  geom_jitter(width = 0.3, alpha = 0.4) +
-  scale_color_viridis_d(option = "viridis", end = 0.8) +
-  labs(title = "Glóbulos rojos según gen paterno", x = "Gen paterno", y = "Células sanguíneas (mcL)") +
-  theme_minimal() +
-  theme(legend.position = "none")
-
-# Glóbulos blancos vs gen materno y paterno
-datos_leber %>%
-  ggplot(aes(x = Genes.in.mother.s.side, y = White.Blood.cell.count..thousand.per.microliter., color = Genes.in.mother.s.side)) +
-  geom_boxplot(show.legend = FALSE, outlier.shape = NA) +
-  geom_jitter(width = 0.3, alpha = 0.4) +
-  scale_color_viridis_d(option = "viridis", end = 0.8) +
-  labs(title = "Glóbulos blancos según gen materno", x = "Gen materno", y = "Glóbulos blancos (miles/ul)") +
-  theme_minimal() +
-  theme(legend.position = "none")
-
-datos_leber %>%
-  ggplot(aes(x = Paternal.gene, y = White.Blood.cell.count..thousand.per.microliter., color = Paternal.gene)) +
-  geom_boxplot(show.legend = FALSE, outlier.shape = NA) +
-  geom_jitter(width = 0.3, alpha = 0.4) +
-  scale_color_viridis_d(option = "viridis", end = 0.8) +
-  labs(title = "Glóbulos blancos según gen paterno", x = "Gen paterno", y = "Glóbulos blancos (miles/ul)") +
+  labs(title = "Variables numéricas según gen paterno", x = "Gen paterno", y = "Valor") +
   theme_minimal() +
   theme(legend.position = "none")
 ```
