@@ -363,7 +363,7 @@ modelo_glm_cancer <- glm(
 ```
 
 <details>
-<summary><strong> Ver salida completa de R: GLM del cáncer </strong><summary>
+<summary><strong> Ver salida completa de R: GLM del cáncer </strong></summary>
 
 ```{r resumen_modelo, echo=FALSE}
 summary(modelo_glm_cancer)
@@ -527,6 +527,7 @@ conjunto_chisq %>%
     fill = "Categoría") +
   theme_minimal()
 ```
+
 <details>
 <summary><strong>Ver salida completa de R: tests de independencia en LHON</strong></summary>
 
@@ -803,7 +804,7 @@ t.test(Blood.cell.count..mcL. ~ Disorder.Subclass, data = datos_limpios)
 t.test(White.Blood.cell.count..thousand.per.microliter. ~ Disorder.Subclass, data = datos_limpios)
 ```
 
-<details>
+</details>
 
 Al analizar los resultados de las pruebas *t* de Student, se comprueba que **no existen diferencias estadísticamente significativas ($p > 0,05$) entre el Cáncer y la Neuropatía óptica hereditaria de Leber** en ninguna de las tres variables numéricas evaluadas, observándose además que en todos los casos el intervalo de confianza al 95% incluye el cero y que las cajas y nubes de puntos de los gráficos se solapan casi por completo. En concreto, la **edad media** es ligeramente superior en los pacientes con cáncer (**7,52 años**) frente a los diagnosticados con Leber (**6,80 años**), pero esta diferencia de apenas 0,72 años entra dentro de la variabilidad normal de la muestra ($t = 1,43$, $p = 0,1551$, IC 95%: $[-0,28; 1,73]$). De igual modo, los parámetros hematológicos muestran valores prácticamente idénticos en ambas enfermedades: el **recuento de glóbulos rojos** presenta una media de **4,87 mcL** en cáncer frente a **4,90 mcL** en Leber ($t = -1,34$, $p = 0,1836$, IC 95%: $[-0,07; 0,01]$), y el **recuento de glóbulos blancos** se sitúa en una media de **7,78 miles/µL** en cáncer frente a **7,46 miles/µL** en Leber ($t = 0,92$, $p = 0,3605$, IC 95%: $[-0,36; 0,98]$). Para nuestro proyecto, esto demuestra que el perfil demográfico etario y las analíticas sanguíneas rutinarias son indistinguibles entre ambos grupos, por lo que no sirven como criterio clínico para diferenciar ambas patologías ni sugieren una alteración hematológica propia de una frente a la otra, cobrando aún más peso las diferencias genéticas halladas previamente.
 
