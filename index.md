@@ -580,7 +580,7 @@ el resto de predictores incluidos en la hipótesis.
 <summary>
 
 <strong> Ver salida completa de R: GLM del cáncer </strong>
-<summary>
+</summary>
 
     ## 
     ## Call:
@@ -1498,7 +1498,7 @@ t.test(White.Blood.cell.count..thousand.per.microliter. ~ Disorder.Subclass, dat
     ## mean in group Leber's hereditary optic neuropathy 
     ##                                          7.464460
 
-<details>
+</details>
 
 Al analizar los resultados de las pruebas *t* de Student, se comprueba
 que **no existen diferencias estadísticamente significativas
