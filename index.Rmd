@@ -3,11 +3,11 @@ title: "**B4. Predict the genetic disorders dataset-of genomes**"
 author: "Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín"
 date: "`r Sys.Date()`"
 output:
-  html_document:
+  github_document:
     toc: true
     toc_depth: 2
     number_sections: true
-  github_document:
+  html_document:
     toc: true
     toc_depth: 2
     number_sections: true
@@ -15,9 +15,9 @@ bibliography: Referencias.bib
 link-citations: true
 ---
 
-| | | |
+| Universidad de Córdoba | | Facultad de Ciencias|
 | :---: | :---: | :---: |
-| ![](Imagenes/Logo_UCO.png){width=30%} | **Curso 2026/2027** <br><br> **Asignatura: Computación, interpretación y presentación de datos en Biología** | ![](Imagenes/Logo_FacCiencias.png){width=33%} |
+| ![](Imagenes/Logo_UCO.png){width=30%} | Curso 2026/2027 <br><br> Asignatura: Computación, interpretación y presentación de datos en Biología | ![](Imagenes/Logo_FacCiencias.png){width=33%} |
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
@@ -531,6 +531,8 @@ datos_leber %>%
   labs(title = "Distribución por género según gen paterno", x = "Gen paterno", y = "Porcentaje (%)") +
   theme_minimal()
 ```
+<details>
+<summary><strong>Ver salida completa de R: tests de independencia en LHON</strong></summary>
 
 ```{r test de independencia}
 # Test de independencia gen materno vs gen paterno
@@ -545,6 +547,7 @@ print(chisq_madre_genero)
 chisq_padre_genero <- chisq.test(valores_paternos, valores_genero)
 print(chisq_padre_genero)
 ```
+</details>
 
 Todos los cruces entre el gen materno, el gen paterno y el género arrojaron valores de $p > 0,05$. Por tanto, no se rechaza la hipótesis nula: la presencia del gen hereditario materno es independiente del sexo biológico del paciente y de la presencia de variantes en el gen paterno.
 
@@ -614,6 +617,9 @@ datos_leber %>%
   theme(legend.position = "none")
 ```
 
+<details>
+<summary><strong>Ver salida completa de R: t de Student en LHON</strong></summary>
+
 ```{r t-test}
 # Extraemos vectores numéricos
 edad <- datos_leber %>% 
@@ -634,17 +640,24 @@ t.test(c_sanguineas ~ valores_paternos)
 t.test(g_blancos ~ valores_paternos)
 ```
 
+</details>
+
 Al comparar las medias de **edad, glóbulos rojos y glóbulos blancos** según la **presencia** (Yes) o **ausencia** (No) del **gen materno (y paterno)**, todos los contrastes obtuvieron valores de $p > 0,05$. En consecuencia, **no se rechaza la hipótesis nula:** los parámetros hematológicos analizados y la edad del paciente no varían significativamente en función de haber heredado el gen.
 
 #### Modelo lineal generalizado (GLM) para la Neuropatía óptica hereditaria de Leber.
 
 Para responder de forma conjunta a la hipótesis principal, las pruebas de correlación y regresión lineal simple (lm) se omitieron debido a que la variable respuesta (`Genes.in.mother.s.side`) es una variable categórica binaria (`Yes/No`). Dado que la **patología es mitocondrial y de transmisión exclusivamente materna**, lo más coherente es ajustar un modelo lineal generalizado (GLM) de familia binomial para comprobar si la edad, el género y los recuentos sanguíneos explican de manera multivariante la presencia del gen materno (omitiendo el modelo para el gen paterno).
 
+<details>
+<summary><strong>Ver salida completa de R: GLM de LHON</strong></summary>
+
 ```{r ajuste glm, echo=TRUE}
 modelo_glm_madre <- glm(Genes.in.mother.s.side ~ Patient.Age + Gender + Blood.cell.count..mcL. + White.Blood.cell.count..thousand.per.microliter., data = datos_leber, family = binomial)
 
 summary(modelo_glm_madre)
 ```
+
+</details>
 
 Al evaluar los resultados del modelo de regresión logística (AIC = `r round(AIC(modelo_glm_madre), 2)`), ninguna de las variables explicativas resultó estadísticamente significativa (p \< 0.05):
 
@@ -693,13 +706,13 @@ knitr::kable(
 
 Como se observa en la tabla comparativa, los valores medios y de dispersión de la edad (7,52 años en Cáncer frente a 6,80 años en Leber), los glóbulos rojos (4,87 frente a 4,90 mcL) y los glóbulos blancos (7,78 frente a 7,46 miles/µL) son prácticamente idénticos en ambas enfermedades.
 
-#### Comparación de variables categóricas: género y herencia de los padres.
+#### Comparación de las variables categóricas: género y herencia de los padres.
 
 Para comprobar si la proporción de pacientes según el sexo biológico (`Gender`) y la presencia de antecedentes genéticos maternos (`Genes.in.mother.s.side`) y paternos (`Paternal.gene`) difiere entre ambas enfermedades, se representaron diagramas de barras apiladas en proporciones (0–100 %) y se aplicó la prueba de independencia de chi-cuadrado (`chisq.test()`). Al usar proporciones se evita que la diferencia de tamaño muestral entre ambos grupos (79 frente a 488 pacientes) distorsione la comparación visual en los gráficos.
 
-```{r comparacion_graficos, echo=FALSE, fig.align='center', out.width="60%", fig.cap=c("Gráfico 19. Distribución porcentual por género según patología (Cáncer vs. LHON).", "Gráfico 20. Proporción de variantes en el gen materno según patología (Cáncer vs. LHON).", "Gráfico 21. Proporción de variantes en el gen paterno según patología (Cáncer vs. LHON).")}
+```{r comparacion_categoricas, fig.align='center', out.width="60%", fig.cap=c("Gráfico 19. Distribución por género según patología (Cáncer vs. LHON).", "Gráfico 20. Presencia de gen materno según patología (Cáncer vs. LHON).", "Gráfico 21. Presencia de gen paterno según patología (Cáncer vs. LHON).")}
 
-# Edad vs patología
+# Gráfico 1: Patología vs Género
 datos_limpios %>%
   ggplot(aes(x = Disorder.Subclass, fill = Gender)) +
   geom_bar(position = "fill", alpha = 0.9) +
@@ -713,13 +726,81 @@ datos_limpios %>%
   ) +
   theme_minimal()
 
+# Gráfico 2: Patología vs Gen materno
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, fill = Genes.in.mother.s.side)) +
+  geom_bar(position = "fill", alpha = 0.9) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_viridis_d(option = "viridis") +
+  labs(
+    title = "Presencia de gen materno en Cáncer vs. Leber",
+    x = "Patología",
+    y = "Porcentaje de pacientes (%)",
+    fill = "Gen materno"
+  ) +
+  theme_minimal()
+
+# Gráfico 3: Patología vs Gen paterno
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, fill = Paternal.gene)) +
+  geom_bar(position = "fill", alpha = 0.9) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_viridis_d(option = "viridis", end = 0.85) +
+  labs(
+    title = "Presencia de gen paterno en Cáncer vs. Leber",
+    x = "Patología",
+    y = "Porcentaje de pacientes (%)",
+    fill = "Gen paterno"
+  ) +
+  theme_minimal()
+```
+
+En estos diagramas, se aprecian dos comportamientos claramente diferenciados entre las variables demográficas y las genéticas:
+
+- **Homogeneidad en el sexo biológico**: las barras correspondientes al Cáncer y a la Neuropatía óptica hereditaria de Leber presentan prácticamente la **misma altura** en sus tres franjas (`Ambiguous`, `Female` y `Male`), repartiéndose cada categoría en torno a un tercio del total en ambas patologías.
+- **Inversión marcada en la carga genética parental:** tanto en el gen materno como en el paterno, las proporciones se invierten por completo al comparar ambas enfermedades. Mientras que en la **Neuropatía de Leber** predomina de forma mayoritaria el bloque correspondiente a la presencia de variante genética (`Yes`), en el **Cáncer** ocurre justo lo contrario, dominando ampliamente el bloque de ausencia de antecedentes (`No`).
+
+Para comprobar si estas diferencias visuales en la carga hereditaria son estadísticamente significativas y confirmar que la distribución por género es realmente independiente de la patología, se aplicó a continuación el contraste de independencia de **chi-cuadrado ($\chi^2$)** sobre sus respectivas tablas de contingencia:
+
+```{r chiqtest_comparacion}
+chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Gender))
+
+chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Genes.in.mother.s.side))
+
+chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Paternal.gene))
+```
+
+Los resultados muestran un contraste muy claro entre las variables demográficas y las genéticas: 
+
+- **Género** (`Gender`): el test de chi-cuadrado arroja un valor de $p = 0,9837$ ($\chi^2 = 0,03$), confirmando que la distribución por sexo es homogénea en ambas enfermedades (en torno al 30 % de mujeres, 33 % de hombres y 36 % de registro ambiguo en ambos grupos).
+
+- **Gen materno** (`Genes.in.mother.s.side`): existe una diferencia estadísticamente muy significativa ($p = < 2.2 \times 10^{-16}$, $\chi^2 = 74,55$). Mientras que en la Neuropatía de Leber el 76,64 % de los pacientes (374 de 488) presenta implicación genética materna, en el Cáncer solo ocurre en el 27,85 % (22 de 79).
+
+- **Gen paterno** (`Paternal.gene`): igualmente se observa una asociación altamente significativa ($p = 5,15 \times 10^{-14}$, $\chi^2 = 56,67$). El 62,50 % de los pacientes con Leber (305 de 488) registra variantes paternas frente a apenas el 16,46 % en Cáncer (13 de 79).
+
+#### Comparación de las variables numéricas: edad y recuentos hematológicos.
+
+Para evaluar si las pequeñas diferencias observadas en la edad y los recuentos sanguíneos entre ambos grupos son estadísticamente relevantes o se deben al azar muestral, se representaron diagramas de cajas con dispersión de puntos (`geom_boxplot() + geom_jitter()`) y se aplicó la prueba t de Student (`t.test()`) para muestras independientes.
+
+```{r comparacion_numericas, fig.align='center', out.width="60%", fig.cap=c("Gráfico 22. Distribución de la edad según la patología.", "Gráfico 23. Recuento de glóbulos rojos según la patología.", "Gráfico 24. Recuento de glóbulos blancos según la patología.")}
+
+# Edad vs patología
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, y = Patient.Age, color = Disorder.Subclass)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.25, alpha = 0.4) +
+  scale_color_viridis_d(option = "viridis", end = 0.85) +
+  labs(title = "Edad del paciente según la patología", x = "Patología", y = "Edad (años)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
 # Glóbulos rojos vs patología
 datos_limpios %>%
   ggplot(aes(x = Disorder.Subclass, y = Blood.cell.count..mcL., color = Disorder.Subclass)) +
   geom_boxplot(outlier.shape = NA) +
   geom_jitter(width = 0.25, alpha = 0.4) +
-  scale_color_viridis_d(option = "viridis", end = 0.8) +
-  labs(title = "Recuento de glóbulos rojos según patología", x = "Patología", y = "Células sanguíneas (mcL)") +
+  scale_color_viridis_d(option = "viridis", end = 0.85) +
+  labs(title = "Recuento de glóbulos rojos según la patología", x = "Patología", y = "Células sanguíneas (mcL)") +
   theme_minimal() +
   theme(legend.position = "none")
 
@@ -728,21 +809,20 @@ datos_limpios %>%
   ggplot(aes(x = Disorder.Subclass, y = White.Blood.cell.count..thousand.per.microliter., color = Disorder.Subclass)) +
   geom_boxplot(outlier.shape = NA) +
   geom_jitter(width = 0.25, alpha = 0.4) +
-  scale_color_viridis_d(option = "viridis", end = 0.8) +
-  labs(title = "Recuento de glóbulos blancos según patología", x = "Patología", y = "Glóbulos blancos (miles/µL)") +
+  scale_color_viridis_d(option = "viridis", end = 0.85) +
+  labs(title = "Recuento de glóbulos blancos según la patología", x = "Patología", y = "Glóbulos blancos (miles/µL)") +
   theme_minimal() +
   theme(legend.position = "none")
 ```
 
-En los gráficos obtenidos se observa un comportamiento muy similar entre ambos grupos diagnósticos en todas las variables cuantitativas analizadas:
+Al interpretar los tres gráficos resultantes, se observa que tanto la posición de las medianas como la amplitud de las cajas y la distribución de los puntos individuales **se solapan prácticamente por completo** entre el Cáncer y la Neuropatía óptica hereditaria de Leber en los tres parámetros evaluados (edad, glóbulos rojos y glóbulos blancos), anticipando visualmente la ausencia de diferencias clínicamente relevantes entre ambos grupos.
 
-- **Edad del paciente (`Patient.Age`):** tanto el grupo de *Cáncer* como el de *Neuropatía óptica hereditaria de Leber* abarcan exactamente el mismo rango etario pediátrico (de 0 a 14 años) y muestran distribuciones muy equilibradas, con una ligera concentración en edades intermedias alrededor de los 7–8 años en ambas patologías.
-- **Recuento de glóbulos rojos (`Blood.cell.count..mcL.`):** las cajas y la dispersión de puntos de ambas enfermedades se sitúan prácticamente a la misma altura, centradas en torno a los 4,88–4,90 mcL y con una amplitud intercuartílica muy estrecha y coincidente.
-* **Recuento de glóbulos blancos (`White.Blood.cell.count..thousand.per.microliter.`):** las medianas y el rango de dispersión vuelven a solaparse de forma casi idéntica en torno a los 7,4–7,5 miles/µL, sin apreciarse desplazamientos marcados hacia valores altos o bajos en ninguna de las dos patologías.
-
-**ANÁLISIS**
+**Interpretación**
 
 Para comprobar de manera objetiva si las ligeras diferencias visuales apreciadas entre las medianas y la dispersión de los grupos son estadísticamente significativas o se deben simplemente a la variabilidad natural de la muestra, se realiza un contraste de hipótesis comparando las medias de cada variable entre ambas patologías mediante la prueba ***t* de Student** (`t.test()`):
+
+<details>
+<summary><strong>Ver salida completa de R: t de Student entre patologías</strong></summary>
 
 ```{r comparacion_ttests}
 t.test(Patient.Age ~ Disorder.Subclass, data = datos_limpios)
@@ -752,7 +832,9 @@ t.test(Blood.cell.count..mcL. ~ Disorder.Subclass, data = datos_limpios)
 t.test(White.Blood.cell.count..thousand.per.microliter. ~ Disorder.Subclass, data = datos_limpios)
 ```
 
-Al analizar los resultados de las pruebas *t* de Student, se comprueba que **no existen diferencias estadísticamente significativas ($p > 0,05$) entre el Cáncer y la Neuropatía óptica hereditaria de Leber** en ninguna de las tres variables numéricas evaluadas, observándose además que en todos los casos el intervalo de confianza al 95 % incluye el cero y que las cajas y nubes de puntos de los gráficos se solapan casi por completo. En concreto, la **edad media** es ligeramente superior en los pacientes con cáncer (**7,52 años**) frente a los diagnosticados con Leber (**6,80 años**), pero esta diferencia de apenas 0,72 años entra dentro de la variabilidad normal de la muestra ($t = 1,43$, $p = 0,1551$, IC 95 %: $[-0,28;\ 1,73]$). De igual modo, los parámetros hematológicos muestran valores prácticamente idénticos en ambas enfermedades: el **recuento de glóbulos rojos** presenta una media de **4,87 mcL** en cáncer frente a **4,90 mcL** en Leber ($t = -1,34$, $p = 0,1836$, IC 95 %: $[-0,07;\ 0,01]$), y el **recuento de glóbulos blancos** se sitúa en una media de **7,78 miles/µL** en cáncer frente a **7,46 miles/µL** en Leber ($t = 0,92$, $p = 0,3605$, IC 95 %: $[-0,36;\ 0,98]$). Para nuestro proyecto, esto demuestra que el perfil demográfico etario y las analíticas sanguíneas rutinarias son indistinguibles entre ambos grupos, por lo que no sirven como criterio clínico para diferenciar ambas patologías ni sugieren una alteración hematológica propia de una frente a la otra, cobrando aún más peso las diferencias genéticas halladas previamente.
+<details>
+
+Al analizar los resultados de las pruebas *t* de Student, se comprueba que **no existen diferencias estadísticamente significativas ($p > 0,05$) entre el Cáncer y la Neuropatía óptica hereditaria de Leber** en ninguna de las tres variables numéricas evaluadas, observándose además que en todos los casos el intervalo de confianza al 95% incluye el cero y que las cajas y nubes de puntos de los gráficos se solapan casi por completo. En concreto, la **edad media** es ligeramente superior en los pacientes con cáncer (**7,52 años**) frente a los diagnosticados con Leber (**6,80 años**), pero esta diferencia de apenas 0,72 años entra dentro de la variabilidad normal de la muestra ($t = 1,43$, $p = 0,1551$, IC 95%: $[-0,28; 1,73]$). De igual modo, los parámetros hematológicos muestran valores prácticamente idénticos en ambas enfermedades: el **recuento de glóbulos rojos** presenta una media de **4,87 mcL** en cáncer frente a **4,90 mcL** en Leber ($t = -1,34$, $p = 0,1836$, IC 95%: $[-0,07; 0,01]$), y el **recuento de glóbulos blancos** se sitúa en una media de **7,78 miles/µL** en cáncer frente a **7,46 miles/µL** en Leber ($t = 0,92$, $p = 0,3605$, IC 95%: $[-0,36; 0,98]$). Para nuestro proyecto, esto demuestra que el perfil demográfico etario y las analíticas sanguíneas rutinarias son indistinguibles entre ambos grupos, por lo que no sirven como criterio clínico para diferenciar ambas patologías ni sugieren una alteración hematológica propia de una frente a la otra, cobrando aún más peso las diferencias genéticas halladas previamente.
 
 #### Conclusión del análisis comparativo y relación entre ambas enfermedades.
 
@@ -764,6 +846,24 @@ Desde una perspectiva biológica, este comportamiento es plenamente coherente co
 
 - **Similitud en los parámetros analíticos generales**: El hecho de que los recuentos de glóbulos rojos y leucocitos no permitan discriminar entre ambas enfermedades confirma que las analíticas sanguíneas básicas carecen de especificidad diagnóstica frente a estas patologías, siendo indispensable recurrir a pruebas moleculares y de secuenciación genética específica.
 
+# Conclusiones generales.
+- En **LHON**, la edad, el género y los recuentos sanguíneos no se asocian con la presencia del gen materno, en cherencia con su herencia mitocondrial exclusivamente materna.
+- El **cáncer**, los antecedentes genéticos maternos y paterno muestran una relación significativa dentri del modelo conjunto, mientras que la edad y los recuentos sanguíneos no aportan diferencias significativas.
+- Al comparar ambas patologías, el componente hereditario las diferencia claramente, pero su perfil demográfico y hematológico básico es muy similar.
+
+# Declaración del uso de Inteligencia Artificial. 
+Durante la elaboración de este trabajo se utilizó una herramienta de inteligencia artificial como apoyo para revisar la presentación del documento en RMarkdown, resolver errores, mejorar el formato de tablas y figuras y corregir erratas. También ayudó a detectar algunas inconsistencias entre el texto y los análisis realizados. 
+Sin embargo, la selección de las variables, los análisis estadísticos y la interpretación de los resultados fueron realizados y comprobados por las propias autoras del proyecto.
+
+# Referencias.
+::: {#refs}
+:::
+
+# Información de la sesión.
+```{r informacion}
+Info_sesion <- sessionInfo()
+print(Info_sesion)
+```
 
 
 
