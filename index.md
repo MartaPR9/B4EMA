@@ -11,9 +11,9 @@ Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín
   - [1.3 Selección de variables y estructura del dataset
     limpio.](#13-selección-de-variables-y-estructura-del-dataset-limpio)
 - [2 **Hipótesis**.](#2-hipótesis)
-  - [2.1 Hipótesis para la Neuropatía Óptica Hereditaria de
-    Leber:](#21-hipótesis-para-la-neuropatía-óptica-hereditaria-de-leber)
-  - [2.2 Hipótesis para el Cáncer:](#22-hipótesis-para-el-cáncer)
+  - [2.1 Hipótesis para el Cáncer:](#21-hipótesis-para-el-cáncer)
+  - [2.2 Hipótesis para la Neuropatía Óptica Hereditaria de
+    Leber:](#22-hipótesis-para-la-neuropatía-óptica-hereditaria-de-leber)
   - [2.3 Hipótesis comparativa entre el Cáncer y la Neuropatía Óptica
     Hereditaria de
     Leber:](#23-hipótesis-comparativa-entre-el-cáncer-y-la-neuropatía-óptica-hereditaria-de-leber)
@@ -192,31 +192,7 @@ estadísticos posteriores.
 
 # 2 **Hipótesis**.
 
-## 2.1 Hipótesis para la Neuropatía Óptica Hereditaria de Leber:
-
-**Justificación biológica:**
-
-La neuropatía óptica hereditaria de Leber es un trastorno mitocondrial
-de transmisión exclusivamente materna, por lo que el perfil clínico y
-demográfico no debería condicionar la herencia del gen.
-
-Por tanto, la presencia del gen materno no debería depender de la edad,
-el género ni los recuentos sanguíneos del paciente. Aunque estos
-factores podrían influir en la edad de aparición o en la expresión de
-los síntomas, no determinan si la variante mitocondrial ha sido
-heredada.
-
-**Hipótesis nula:**
-
-La edad, el género y los recuentos sanguíneos no están asociados con
-presentar el gen hereditario materno.
-
-**Hipótesis alternativa:**
-
-Al menos una de estas variables sí se relaciona con la presencia del gen
-materno.
-
-## 2.2 Hipótesis para el Cáncer:
+## 2.1 Hipótesis para el Cáncer:
 
 **Justificación biológica:** El cáncer es una enfermedad multifactorial
 en la que intervienen tanto alteraciones genéticas como factores
@@ -240,6 +216,32 @@ blancos y células sanguíneas sobre el Cáncer.
 Existe relación estadísticamente significativa entre las variables edad,
 variantes en genes maternos y paternos, recuento de glóbulos blancos y
 células sanguíneas sobre el Cáncer.
+
+## 2.2 Hipótesis para la Neuropatía Óptica Hereditaria de Leber:
+
+**Justificación biológica:**
+
+La neuropatía óptica hereditaria de Leber es un trastorno mitocondrial
+de transmisión exclusivamente materna, por lo que el perfil clínico y
+demográfico no debería condicionar la herencia del gen.
+
+Por tanto, la presencia del gen materno no debería depender de la edad,
+el género ni los recuentos sanguíneos del paciente. Aunque estos
+factores podrían influir en la edad de aparición o en la expresión de
+los síntomas, no determinan si la variante mitocondrial ha sido
+heredada.
+
+**Hipótesis nula:**
+
+No existe relación estadísticamente significativa entre las variantes en
+genes maternos y paternos y el recuento de glóbulos blancos con el
+Cáncer.
+
+**Hipótesis alternativa:**
+
+Existe relación estadísticamente significativa entre las variantes en
+genes maternos y paternos o el recuento de glóbulos blancos con el
+Cáncer.
 
 ## 2.3 Hipótesis comparativa entre el Cáncer y la Neuropatía Óptica Hereditaria de Leber:
 
