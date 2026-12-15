@@ -4,6 +4,7 @@ author: "Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín"
 date: "`r Sys.Date()`"
 output:
   html_document:
+    theme: flatly 
     toc: true
     toc_depth: 2
     number_sections: true
@@ -19,8 +20,15 @@ link-citations: true
 | :---: | :---: | :---: |
 | ![](Imagenes/Logo_UCO.png){width=30%} | **Curso 2026/2027** <br><br> **Asignatura: Computación, interpretación y presentación de datos en Biología** | ![](Imagenes/Logo_FacCiencias.png){width=33%} |
 
+<!-- Texto justificado en HTML (para que aparezca en el Github Pages)
+En el repositorio Github ignora los estilos y el texto entonces queda a la izquierda --> 
+<style>
+p {text-align: justify;}
+</style> 
+
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+knitr::opts_chunk$set(echo = knitr::is_html_output(), warning = FALSE, message = FALSE, fig.align = "center", out.width = "85%")
+#De esta manera en HTML se ve plegado, en Github quedará oculto para que se lea limpio.
 ```
 
 # **Introducción**.
@@ -67,17 +75,18 @@ De las 45 variables originales, realizamos una criba para conservar las **7 vari
 A continuación, cargamos los paquetes necesarios para realizar el informe además del conjunto de datos depurado (`data_seleccion_limpio.csv`) y mostramos su estructura y primeras observaciones:
 
 ```{r libraries}
-
+#Paquetes que usamos en todo el informe: 
 library(usethis)
 library(gitcreds)
-library(ggplot2)
-library(dplyr)
+library(ggplot2)#gráficos
+library(dplyr) #filrar y resumir datos
 library(knitr)
 ```
 
 Importar dataset limpio (usamos row.names = 1 para eliminar la primera columna que no tiene información de nuestras variables).
 
 ```{r cargar datos limpios}
+#Leemos el CSV limpio, que está en la misma carpeta que en este documento. 
 datos_limpios <- read.csv("train_genetic_disorders.csv/data_seleccion_limpio.csv", row.names = 1)
 ```
 
@@ -216,7 +225,7 @@ cancer_herencia %>%
   ggplot(aes(x = Genes.in.mother.s.side, fill = Paternal.gene)) +
   geom_bar(position = "fill", alpha = 0.9) +
   scale_y_continuous(labels = scales::percent) +
-  scale_fill_viridis_d(option = "viridis") + 
+  scale_fill_viridis_d(option = "viridis", end = 0.85) + 
   labs(
     title = "Herencia paterna según variante materna\nen pacientes con Cáncer",
     x = "Variante en genes maternos",
@@ -233,10 +242,13 @@ tabla_herencia <- table(
   Materno = cancer_herencia$Genes.in.mother.s.side,
   Paterno = cancer_herencia$Paternal.gene
 )
-print(tabla_herencia)
+knitr::kable(tabla_herencia, align = "c", caption = "Tabla 3. Herencia materna frente a paterna en cáncer")
 ```
 
-En la tabla de contingencia y el gráfico resultante se observa que la mayoría de los pacientes no registra variantes en ninguno de los dos progenitores (**46 casos, 58,23 %**), mientras que cuando existe implicación genética esta suele presentarse de forma aislada: **20 pacientes (25,32 %)** presentan únicamente variante materna y **11 pacientes (13,92 %)** únicamente variante paterna. Por el contrario, la coincidencia simultánea de variantes maternas y paternas es minoritaria (**2 casos, 2,53 %**), lo que en el gráfico de proporciones se traduce en un porcentaje cercano al 9–10 % dentro del grupo con variante materna frente a aproximadamente un 19–20 % de variante paterna entre quienes no tienen variante materna.
+En la tabla de contingencia y el gráfico obtenida se observa que la mayoría de los pacientes no registra variantes en ninguno de los dos progenitores (**46 casos, 58,23 %**), mientras que cuando existe implicación genética esta suele presentarse de forma aislada: **20 pacientes (25,32 %)** presentan únicamente variante materna y **11 pacientes (13,92 %)** únicamente variante paterna. Por el contrario, la coincidencia simultánea de variantes maternas y paternas es minoritaria (**2 casos, 2,53 %**), lo que en el gráfico de proporciones se traduce en un porcentaje cercano al 9–10 % dentro del grupo con variante materna frente a aproximadamente un 19–20 % de variante paterna entre quienes no tienen variante materna.
+
+<details>
+<summary><strong> Ver salida completa de R: Fisher y chi-cuadrado</strong></summary>
 
 ```{r test_de_Fisher}
 fisher.test(tabla_herencia) 
@@ -246,21 +258,26 @@ fisher.test(tabla_herencia)
 chisq.test(tabla_herencia) 
 ```
 
-Al evaluar estadísticamente esta relación, el bajo número de observaciones en la casilla conjunta (con una frecuencia esperada inferior a 5) aconseja priorizar la **prueba exacta de Fisher**, apoyándose en la prueba de **chi-cuadrado (**$\chi^2$) como complemento. Tanto la prueba exacta de Fisher ($p = 0,3338$, *odds ratio* $= 0,42$) como el contraste de chi-cuadrado ($p > 0,05$, con la correspondiente advertencia de R por baja frecuencia esperada) indican que no existe asociación estadísticamente significativa entre la herencia materna y la paterna en los pacientes con cáncer analizados.
+</details>
+
+Al evaluar estadísticamente esta relación, el bajo número de observaciones en la casilla conjunta (con una frecuencia esperada inferior a 5) utilizamos la **prueba exacta de Fisher**, aproyándonos en la prueba de **chi-cuadrado (**$\chi^2$).
+
+Tanto la prueba exacta de Fisher ($p = 0,3338$, *odds ratio* $= 0,42$) como el contraste de chi-cuadrado ($p > 0,05$, con la correspondiente advertencia de R por baja frecuencia esperada) indican que no existe asociación estadísticamente significativa entre la herencia materna y la paterna en los pacientes con cáncer analizados.
+
 
 #### Distribución del recuento de glóbulos blancos según los antecedentes genéticos.
 
 Una vez aislada la relación entre la herencia materna y paterna, el siguiente objetivo dentro del grupo de pacientes con cáncer es evaluar si la presencia de variantes genéticas influye en el recuento de glóbulos blancos (`White.Blood.cell.count..thousand.per.microliter.`).
 
-Para explorar visualmente si los pacientes con variante materna (`Genes.in.mother.s.side`) o paterna (`Paternal.gene`) presentan niveles de leucocitos disitntos respecto a quienes no tienen antecedentes registrados, se representaron curvas de densidad superpuestas.
+Para explorar visualmente si los pacientes con variante materna (`Genes.in.mother.s.side`) o paterna (`Paternal.gene`) presentan niveles de leucocitos distintos respecto a quienes no tienen antecedentes registrados, se representaron curvas de densidad superpuestas.
 
-Dado que los subgrupos con variantes genéticas cuentan con un número reducido de observaciones frente a los grupos sin variante, las curvas de densidad permiten comparar de forma clara y continua dónde se concentran los valroes más frecuentes y comprobar si ambas distribuciones se solapan o se desplazan entre sí, sirviendo de base antes de aplicar el contraste estadístico correspondiente.
+Dado que los subgrupos con variantes genéticas cuentan con un número reducido de observaciones frente a los grupos sin variante, las curvas de densidad permiten comparar de forma clara y continua dónde se concentran los valores más frecuentes y comprobar si ambas distribuciones se solapan o se desplazan entre sí.
 
-```{r variante_materna, fig.align='center', fig.cap="Gráico 1: Distribución de glóbulos blancos según variante materna", out.width="60%"}
+```{r variante_materna, fig.align='center', fig.cap="Figura 2. Glóbulos blancos según la variante materna en cáncer.", out.width="60%"}
 cancer_herencia %>% 
   ggplot(aes(x = White.Blood.cell.count..thousand.per.microliter.,
              fill = Genes.in.mother.s.side)) + 
-  scale_fill_viridis_d(option = "viridis") +
+  scale_fill_viridis_d(option = "viridis", end = 0.85) +
   geom_density(alpha = 0.5) +  
   labs(x = "Glóbulos blancos (miles / µl", 
        y = "Densidad", 
@@ -269,11 +286,11 @@ cancer_herencia %>%
 
 ```
 
-```{r variante_paterna,echo=FALSE,  fig.align='center', fig.cap="Gráico 2: Distribución de glóbulos blancos según variante paterna", out.width="60%"}
+```{r variante_paterna,echo=FALSE,  fig.align='center', fig.cap="Figura 3. Glóbulos blancos según la variante paterna en cáncer", out.width="60%"}
   cancer_herencia %>% 
     ggplot(aes(x = White.Blood.cell.count..thousand.per.microliter.,
                fill = Paternal.gene)) + 
-    scale_fill_viridis_d(option = "viridis") +
+    scale_fill_viridis_d(option = "viridis", end = 0.85) +
     geom_density(alpha = 0.5) +  
     labs(x = "Glóbulos blancos (miles / µl", 
          y = "Densidad", 
@@ -345,6 +362,9 @@ modelo_glm_cancer <- glm(
 )
 ```
 
+<details>
+<summary><strong> Ver salida completa de R: GLM del cáncer </strong><summary>
+
 ```{r resumen_modelo, echo=FALSE}
 summary(modelo_glm_cancer)
 ```
@@ -356,7 +376,7 @@ AIC(modelo_glm_cancer)
 modelo_glm_cancer_reducido <- glm(
   es_cancer ~ Genes.in.mother.s.side + Paternal.gene,
   data = datos_glm_cancer,
-  family = binomial(link = "logit")
+  family = binomial()
 )
 
 AIC(modelo_glm_cancer, modelo_glm_cancer_reducido)
@@ -365,21 +385,25 @@ modelo_pasoapaso_cancer <- step(modelo_glm_cancer, direction = "both", trace = F
 summary(modelo_pasoapaso_cancer)
 ```
 
+</details> 
+
 Al ajustar el modelo lineal generalizado (GLM) binomial para estudiar el **Cáncer** junto con todas las variables de la hipótesis ($n = 567$, `AIC = r round(AIC(modelo_glm_cancer), 2)`), el modelo mejora frente al modelo nulo.
 
-Además, al simplificar el ajuste dejando únicamente las variables significativas (`modelo_glm_cancer_reducido`), el criterio de información desciende hasta `AIC = r round(AIC(modelo_glm_cancer_reducido), 2)`, lo que confirma que prescindir de las variables no significativas mejora la eficiencia del modelo sin perder capacidad explicativa.
+Además, al simplificar el ajuste dejando únicamente las variables maternas y paternas (`modelo_glm_cancer_reducido`), el AIC desciende hasta `AIC = r round(AIC(modelo_glm_cancer_reducido), 2)`, lo que confirma que prescindir de las variables no significativas mejora la eficiencia del modelo sin perder capacidad explicativa.
 
 Tanto las **variantes genéticas maternas** ($\beta = -2,14$, $p = 2,03 \times 10^{-13}$) como las **variantes genéticas paternas** ($\beta = -2,12$, $p = 2,41 \times 10^{-10}$) son estadísticamente muy significativas. A nivel biológico, el signo negativo tiene sentido porque se compara el cáncer frente a otros trastornos genéticos donde la herencia familiar directa es muy habitual; en cambio, muchos cánceres —especialmente en edades tempranas— suelen deberse a mutaciones somáticas *de novo* y no tanto a variantes heredadas de los padres.
 
-Por el contrario, la **edad** ($p = 0,462$), el **recuento de glóbulos blancos** ($p = 0,501$) y el **recuento de células sanguíneas** ($p = 0,316$) no resultan estadísticamente significativos. En biología, esto encaja con que en este grupo de edad las diferencias etarias son acotadas y con que los recuentos sanguíneos generales no suelen alterarse de forma clara ni constante por el simple hecho de tener cáncer.
+Por el contrario, la **edad** ($p = 0,462$), el **recuento de glóbulos blancos** ($p = 0,501$) y el **recuento de células sanguíneas** ($p = 0,316$) no resultan estadísticamente significativos. 
 
-En conjunto, se rechaza la hipótesis nula de forma parcial: dentro de este modelo, los antecedentes genéticos maternos y paternos sí muestran una relación significativa con el diagnóstico de cáncer, mientras que la edad y los recuentos de glóbulos blancos y células sanguíneas no aportan diferencias significativas.
+Esto encaja con que en este grupo de edad las diferencia son mínimos y que los recuentos sanguíneos generales no suelen alterarse de forma clara ni constante por el simple hecho de tener cáncer.
+
+Como resumen, se rechaza la hipótesis nula de forma parcial: dentro de este modelo, los antecedentes genéticos maternos y paternos sí muestran una relación significativa con el diagnóstico de cáncer, mientras que la edad y los recuentos de glóbulos blancos y células sanguíneas no aportan diferencias significativas.
 
 #### Conclusión general para el Cáncer.
 
 Los análisis descriptivos, bivariantes y multivariantes realizados sobre los pacienetes con cáncer reflejan que el cáncer es una **enfermedad compleja y multifacorial**, cuyo desarrollo no depende de una única variable clínica ni de un patrón hereditario simple.
 
-Por un lado, la exploración de los antecedentes familiares muestra que la mayoría de los casos aparecen sin variantes registradas en ninguno de los progenitores y que la herencia materna y paterna actúan de manera independiente entre sí, lo cual es coherente con el peso que tienen las **mutaciones somáticas adquiridas (*de novo*)** y los factores ambientales frente a la herencia geminal clásica, especialmente al comparar el cáncer con otros trastornos estrictamente monogénicos o mitocondriales.
+Por un lado, la exploración de los antecedentes familiares muestra que la mayoría de los casos aparecen sin variantes registradas en ninguno de los progenitores y que la herencia materna y paterna actúan de manera independiente entre sí, lo cual es coherente con el peso que tienen las **mutaciones somáticas adquiridas (*de novo*)** y los factores ambientales frente a la herencia germinal clásica, especialmente al comparar el cáncer con otros trastornos estrictamente monogénicos o mitocondriales.
 
 De este modo, los resultados respaldan la necesidad de abordar el estudio del cáncer desde una perspectiva integradora que combine información genética, molecular y clínica más específica, más allá de los antecedentes parentales básicos o los recuentos celulares rutinarios.
 
