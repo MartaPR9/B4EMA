@@ -34,7 +34,12 @@ Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín
 En el repositorio Github ignora los estilos y el texto entonces queda a la izquierda -->
 
 <style>
-p {text-align: justify;}
+p { text-align: justify; }
+h1.title { color: #440154; }
+h1 { color: #31688e; }
+h2 { color: #21918c; }
+h3, h4 { color: #238a8d; }
+a { color: #21918c; }
 </style>
 
 # 1 **Introducción**.
@@ -95,17 +100,17 @@ herencia y predisposición genética:
 - **Cáncer (`Cancer`)**: es una enfermedad multifactorial compleja en la
   que intervienen tanto alteraciones genéticas heredadas en genes de
   susceptibilidad como factores ambientales e inestabilidad genómica
-  ([Vessey et al. 1999](#ref-Genetic_disorder_cancer); [Pérez-Ramı́rez et
-  al. 2020](#ref-Cancer_hospital_mexico)). La identificación de
-  antecedentes familiares en línea materna o paterna resulta clave para
-  detectar síndromes de predisposición hereditaria y establecer
-  estrategias de prevención precoz ([LOS
+  ([Vessey, Norbury, and Hickson 1999](#ref-Genetic_disorder_cancer);
+  [Pérez-Ramı́rez et al. 2020](#ref-Cancer_hospital_mexico)). La
+  identificación de antecedentes familiares en línea materna o paterna
+  resulta clave para detectar síndromes de predisposición hereditaria y
+  establecer estrategias de prevención precoz ([LOS
   2012](#ref-Consenso_cancer_sociedad_española)).
 - **Neuropatía óptica hereditaria de Leber
   (`Leber's hereditary optic neuropathy`, LHON)**: es una enfermedad
   neurodegenerativa de **herencia mitocondrial** caracterizada por la
   pérdida aguda de la visión central debido a la degeneración de las
-  células ganglionares de la retina ([Man et al.
+  células ganglionares de la retina ([Man, Turnbull, and Chinnery
   2002](#ref-Leber_hereditary_optic_neuropathy)). Clásicamente afecta
   con mayor frecuencia a varones jóvenes y presenta una marcada
   penetrancia incompleta, donde la edad de inicio y la expresión clínica
@@ -189,31 +194,48 @@ estadísticos posteriores.
 
 ## 2.1 Hipótesis para la Neuropatía Óptica Hereditaria de Leber:
 
-### 2.1.1 **Justificación biológica:**
+**Justificación biológica:**
 
 La neuropatía óptica hereditaria de Leber es un trastorno mitocondrial
 de transmisión exclusivamente materna, por lo que el perfil clínico y
 demográfico no debería condicionar la herencia del gen.
 
-### 2.1.2 **Hipótesis nula:**
+Por tanto, la presencia del gen materno no debería depender de la edad,
+el género ni los recuentos sanguíneos del paciente. Aunque estos
+factores podrían influir en la edad de aparición o en la expresión de
+los síntomas, no determinan si la variante mitocondrial ha sido
+heredada.
+
+**Hipótesis nula:**
 
 La edad, el género y los recuentos sanguíneos no están asociados con
 presentar el gen hereditario materno.
 
-### 2.1.3 **Hipótesis alternativa:**
+**Hipótesis alternativa:**
 
 Al menos una de estas variables sí se relaciona con la presencia del gen
 materno.
 
 ## 2.2 Hipótesis para el Cáncer:
 
-### 2.2.1 **Hipótesis nula:**
+**Justificación biológica:** El cáncer es una enfermedad multifactorial
+en la que intervienen tanto alteraciones genéticas como factores
+ambientales. Algunos casos pueden estar relacionados con variantes de
+predisposición heredadas de la madre o del padre, mientras que otros
+aparecen por mutaciones somáticas adquiridas durante la vida del
+paciente.
+
+Por ello, tiene sentido comprobar si los antecedentes genéticos maternos
+y paternos se relacionan con el cáncer, así como si la edad y los
+recuentos sanguíneos aportan información adicional sobre esta patología.
+
+**Hipótesis nula:**
 
 No existe relación estadísticamente significativa entre las variables
 edad, variantes en genes maternos y paternos, recuento de glóbulos
 blancos y células sanguíneas sobre el Cáncer.
 
-### 2.2.2 **Hipótesis alternativa:**
+**Hipótesis alternativa:**
 
 Existe relación estadísticamente significativa entre las variables edad,
 variantes en genes maternos y paternos, recuento de glóbulos blancos y
@@ -221,14 +243,14 @@ células sanguíneas sobre el Cáncer.
 
 ## 2.3 Hipótesis comparativa entre el Cáncer y la Neuropatía Óptica Hereditaria de Leber:
 
-### 2.3.1 **Hipótesis nula:**
+**Hipótesis nula:**
 
 No existen diferencias estadísticamente significativas en el perfil
 demográfico (edad y género), hematológico (glóbulos rojos y blancos) ni
 hereditario (genes maternos y paternos) entre los pacientes con Cáncer y
 los pacientes con Neuropatía óptica hereditaria de Leber.
 
-### 2.3.2 **Hipótesis alternativa:**
+**Hipótesis alternativa:**
 
 Existen diferencias estadísticamente significativas en al menos una de
 las variables clínicas, analíticas o hereditarias entre ambas
@@ -1577,7 +1599,8 @@ propias autoras del proyecto.
 
 # 6 Referencias.
 
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent"
+entry-spacing="0">
 
 <div id="ref-Cohorte_Swedish" class="csl-entry">
 
@@ -1590,9 +1613,9 @@ Optic Neuropathy: A Swedish Cohort.” *Eye*, 1–8.
 
 <div id="ref-Consenso_cancer_sociedad_española" class="csl-entry">
 
-LOS, CÓMO SE IDENTIFICAN. 2012. *Consenso En cáncer Hereditario Entre La
+LOS, CÓMO SE IDENTIFICAN. 2012. “Consenso En cáncer Hereditario Entre La
 Sociedad Española de Oncologı́a médica (SEOM) y Las Sociedades de
-Atención Primaria (SEMFYC, SEMERGEN y SEMG)*.
+Atención Primaria (SEMFYC, SEMERGEN y SEMG).”
 
 </div>
 
@@ -1617,11 +1640,12 @@ Jua Mex* 87 (4): 203–13.
 <div id="ref-Manifestaciones_e_identificacion_Leber" class="csl-entry">
 
 Santiesteban-Freixas, Rosaralis, M Rodrı́guez-Hernández, CE
-Mendoza-Santiesteban, et al. 1999. “Manifestaciones Clı́nicas e
-Identificación Molecular de Pacientes Con Neuropatı́a
-<span class="nocase">ó</span>ptica Hereditaria de Leber En Centro de
-Referencia Nacional Para La Neuroftalmologı́a En Cuba.” *Rev Neurol* 29
-(5): 408–15.
+Mendoza-Santiesteban, M Carrero-Salgado, M Francisco-Plasencia, I
+Mendez-Larramendi, S Vidal-Casalı́s, R Rivero-Reyes, and M Hirano. 1999.
+“Manifestaciones Clı́nicas e Identificación Molecular de Pacientes Con
+Neuropatı́a <span class="nocase">ó</span>ptica Hereditaria de Leber En
+Centro de Referencia Nacional Para La Neuroftalmologı́a En Cuba.” *Rev
+Neurol* 29 (5): 408–15.
 
 </div>
 
@@ -1643,7 +1667,7 @@ Info_sesion <- sessionInfo()
 print(Info_sesion)
 ```
 
-    ## R version 4.4.3 (2025-02-28 ucrt)
+    ## R version 4.4.2 (2024-10-31 ucrt)
     ## Platform: x86_64-w64-mingw32/x64
     ## Running under: Windows 11 x64 (build 26300)
     ## 
@@ -1662,15 +1686,15 @@ print(Info_sesion)
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] knitr_1.52     dplyr_1.2.1    ggplot2_4.0.3  gitcreds_0.1.2 usethis_3.2.2 
+    ## [1] knitr_1.49     dplyr_1.2.1    ggplot2_4.0.3  gitcreds_0.1.2 usethis_3.2.2 
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] vctrs_0.7.3        cli_3.6.4          rlang_1.2.0        xfun_0.57         
-    ##  [5] purrr_1.2.2        generics_0.1.4     S7_0.2.2           labeling_0.4.3    
-    ##  [9] glue_1.8.0         htmltools_0.5.9    scales_1.4.0       rmarkdown_2.32    
-    ## [13] grid_4.4.3         tibble_3.2.1       evaluate_1.0.5     fastmap_1.2.0     
-    ## [17] yaml_2.3.12        lifecycle_1.0.5    compiler_4.4.3     fs_2.1.0          
-    ## [21] RColorBrewer_1.1-3 pkgconfig_2.0.3    rstudioapi_0.19.0  farver_2.1.2      
-    ## [25] digest_0.6.39      viridisLite_0.4.2  R6_2.6.1           tidyselect_1.2.1  
-    ## [29] pillar_1.10.1      magrittr_2.0.3     withr_3.0.2        tools_4.4.3       
-    ## [33] gtable_0.3.6
+    ##  [1] vctrs_0.7.3        cli_3.6.3          rlang_1.2.0        xfun_0.50         
+    ##  [5] purrr_1.0.2        generics_0.1.3     S7_0.2.2           labeling_0.4.3    
+    ##  [9] glue_1.8.0         htmltools_0.5.8.1  fansi_1.0.6        scales_1.4.0      
+    ## [13] rmarkdown_2.29     grid_4.4.2         tibble_3.2.1       evaluate_1.0.3    
+    ## [17] fastmap_1.2.0      yaml_2.3.10        lifecycle_1.0.5    compiler_4.4.2    
+    ## [21] fs_1.6.5           RColorBrewer_1.1-3 pkgconfig_2.0.3    rstudioapi_0.17.1 
+    ## [25] farver_2.1.2       digest_0.6.37      viridisLite_0.4.2  R6_2.5.1          
+    ## [29] tidyselect_1.2.1   utf8_1.2.4         pillar_1.9.0       magrittr_2.0.3    
+    ## [33] withr_3.0.2        tools_4.4.2        gtable_0.3.6
