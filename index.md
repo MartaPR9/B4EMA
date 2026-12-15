@@ -30,6 +30,13 @@ Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín
 |:--:|----|:--:|
 | <img src="Imagenes/Logo_UCO.png" style="width:30.0%" /> | Curso 2026/2027 <br><br> Asignatura: Computación, interpretación y presentación de datos en Biología | <img src="Imagenes/Logo_FacCiencias.png" style="width:33.0%" /> |
 
+<!-- Texto justificado en HTML (para que aparezca en el Github Pages)
+En el repositorio Github ignora los estilos y el texto entonces queda a la izquierda -->
+
+<style>
+p {text-align: justify;}
+</style>
+
 # 1 **Introducción**.
 
 Los **trastornos genéticos** constituyen un amplio grupo de patologías
@@ -131,10 +138,11 @@ informe además del conjunto de datos depurado
 observaciones:
 
 ``` r
+#Paquetes que usamos en todo el informe: 
 library(usethis)
 library(gitcreds)
-library(ggplot2)
-library(dplyr)
+library(ggplot2)#gráficos
+library(dplyr) #filrar y resumir datos
 library(knitr)
 ```
 
@@ -142,6 +150,7 @@ Importar dataset limpio (usamos row.names = 1 para eliminar la primera
 columna que no tiene información de nuestras variables).
 
 ``` r
+#Leemos el CSV limpio, que está en la misma carpeta que en este documento. 
 datos_limpios <- read.csv("train_genetic_disorders.csv/data_seleccion_limpio.csv", row.names = 1)
 ```
 
@@ -332,7 +341,7 @@ cancer_herencia %>%
   ggplot(aes(x = Genes.in.mother.s.side, fill = Paternal.gene)) +
   geom_bar(position = "fill", alpha = 0.9) +
   scale_y_continuous(labels = scales::percent) +
-  scale_fill_viridis_d(option = "viridis") + 
+  scale_fill_viridis_d(option = "viridis", end = 0.85) + 
   labs(
     title = "Herencia paterna según variante materna\nen pacientes con Cáncer",
     x = "Variante en genes maternos",
@@ -344,7 +353,7 @@ cancer_herencia %>%
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/gráfico_1-1.png" alt="Gráfico 1. Gráfico de barras apliadas en proporciones (100%)"  />
+<img src="index_files/figure-gfm/gráfico_1-1.png" alt="Gráfico 1. Gráfico de barras apliadas en proporciones (100%)" width="85%" />
 <p class="caption">
 
 Gráfico 1. Gráfico de barras apliadas en proporciones (100%)
@@ -359,15 +368,17 @@ tabla_herencia <- table(
   Materno = cancer_herencia$Genes.in.mother.s.side,
   Paterno = cancer_herencia$Paternal.gene
 )
-print(tabla_herencia)
+knitr::kable(tabla_herencia, align = "c", caption = "Tabla 3. Herencia materna frente a paterna en cáncer")
 ```
 
-    ##        Paterno
-    ## Materno No Yes
-    ##     No  46  11
-    ##     Yes 20   2
+|     | No  | Yes |
+|-----|:---:|:---:|
+| No  | 46  | 11  |
+| Yes | 20  |  2  |
 
-En la tabla de contingencia y el gráfico resultante se observa que la
+Tabla 3. Herencia materna frente a paterna en cáncer
+
+En la tabla de contingencia y el gráfico obtenida se observa que la
 mayoría de los pacientes no registra variantes en ninguno de los dos
 progenitores (**46 casos, 58,23 %**), mientras que cuando existe
 implicación genética esta suele presentarse de forma aislada: **20
@@ -378,6 +389,13 @@ coincidencia simultánea de variantes maternas y paternas es minoritaria
 en un porcentaje cercano al 9–10 % dentro del grupo con variante materna
 frente a aproximadamente un 19–20 % de variante paterna entre quienes no
 tienen variante materna.
+
+<details>
+
+<summary>
+
+<strong> Ver salida completa de R: Fisher y chi-cuadrado</strong>
+</summary>
 
 ``` r
 fisher.test(tabla_herencia) 
@@ -408,10 +426,13 @@ chisq.test(tabla_herencia)
     ## data:  tabla_herencia
     ## X-squared = 0.57508, df = 1, p-value = 0.4482
 
+</details>
+
 Al evaluar estadísticamente esta relación, el bajo número de
 observaciones en la casilla conjunta (con una frecuencia esperada
-inferior a 5) aconseja priorizar la **prueba exacta de Fisher**,
-apoyándose en la prueba de **chi-cuadrado (**$\chi^2$) como complemento.
+inferior a 5) utilizamos la **prueba exacta de Fisher**, aproyándonos en
+la prueba de **chi-cuadrado (**$\chi^2$).
+
 Tanto la prueba exacta de Fisher ($p = 0,3338$, *odds ratio* $= 0,42$)
 como el contraste de chi-cuadrado ($p > 0,05$, con la correspondiente
 advertencia de R por baja frecuencia esperada) indican que no existe
@@ -427,21 +448,20 @@ glóbulos blancos (`White.Blood.cell.count..thousand.per.microliter.`).
 
 Para explorar visualmente si los pacientes con variante materna
 (`Genes.in.mother.s.side`) o paterna (`Paternal.gene`) presentan niveles
-de leucocitos disitntos respecto a quienes no tienen antecedentes
+de leucocitos distintos respecto a quienes no tienen antecedentes
 registrados, se representaron curvas de densidad superpuestas.
 
 Dado que los subgrupos con variantes genéticas cuentan con un número
 reducido de observaciones frente a los grupos sin variante, las curvas
 de densidad permiten comparar de forma clara y continua dónde se
-concentran los valroes más frecuentes y comprobar si ambas
-distribuciones se solapan o se desplazan entre sí, sirviendo de base
-antes de aplicar el contraste estadístico correspondiente.
+concentran los valores más frecuentes y comprobar si ambas
+distribuciones se solapan o se desplazan entre sí.
 
 ``` r
 cancer_herencia %>% 
   ggplot(aes(x = White.Blood.cell.count..thousand.per.microliter.,
              fill = Genes.in.mother.s.side)) + 
-  scale_fill_viridis_d(option = "viridis") +
+  scale_fill_viridis_d(option = "viridis", end = 0.85) +
   geom_density(alpha = 0.5) +  
   labs(x = "Glóbulos blancos (miles / µl", 
        y = "Densidad", 
@@ -451,20 +471,20 @@ cancer_herencia %>%
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/variante_materna-1.png" alt="Gráico 1: Distribución de glóbulos blancos según variante materna" width="60%" />
+<img src="index_files/figure-gfm/variante_materna-1.png" alt="Figura 2. Glóbulos blancos según la variante materna en cáncer." width="60%" />
 <p class="caption">
 
-Gráico 1: Distribución de glóbulos blancos según variante materna
+Figura 2. Glóbulos blancos según la variante materna en cáncer.
 </p>
 
 </div>
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/variante_paterna-1.png" alt="Gráico 2: Distribución de glóbulos blancos según variante paterna" width="60%" />
+<img src="index_files/figure-gfm/variante_paterna-1.png" alt="Figura 3. Glóbulos blancos según la variante paterna en cáncer" width="60%" />
 <p class="caption">
 
-Gráico 2: Distribución de glóbulos blancos según variante paterna
+Figura 3. Glóbulos blancos según la variante paterna en cáncer
 </p>
 
 </div>
@@ -555,6 +575,13 @@ A diferencia de los contrastes bivariantes anteriores, esto va a
 permitir estimar el efecto de cada variable controlando simultáneamente
 el resto de predictores incluidos en la hipótesis.
 
+<details>
+
+<summary>
+
+<strong> Ver salida completa de R: GLM del cáncer </strong>
+<summary>
+
     ## 
     ## Call:
     ## glm(formula = es_cancer ~ Patient.Age + Genes.in.mother.s.side + 
@@ -597,7 +624,7 @@ AIC(modelo_glm_cancer)
 modelo_glm_cancer_reducido <- glm(
   es_cancer ~ Genes.in.mother.s.side + Paternal.gene,
   data = datos_glm_cancer,
-  family = binomial(link = "logit")
+  family = binomial()
 )
 
 AIC(modelo_glm_cancer, modelo_glm_cancer_reducido)
@@ -633,17 +660,18 @@ summary(modelo_pasoapaso_cancer)
     ## 
     ## Number of Fisher Scoring iterations: 6
 
+</details>
+
 Al ajustar el modelo lineal generalizado (GLM) binomial para estudiar el
 **Cáncer** junto con todas las variables de la hipótesis ($n = 567$,
 `AIC = r round(AIC(modelo_glm_cancer), 2)`), el modelo mejora frente al
 modelo nulo.
 
 Además, al simplificar el ajuste dejando únicamente las variables
-significativas (`modelo_glm_cancer_reducido`), el criterio de
-información desciende hasta
-`AIC = r round(AIC(modelo_glm_cancer_reducido), 2)`, lo que confirma que
-prescindir de las variables no significativas mejora la eficiencia del
-modelo sin perder capacidad explicativa.
+maternas y paternas (`modelo_glm_cancer_reducido`), el AIC desciende
+hasta `AIC = r round(AIC(modelo_glm_cancer_reducido), 2)`, lo que
+confirma que prescindir de las variables no significativas mejora la
+eficiencia del modelo sin perder capacidad explicativa.
 
 Tanto las **variantes genéticas maternas** ($\beta = -2,14$,
 $p = 2,03 \times 10^{-13}$) como las **variantes genéticas paternas**
@@ -656,13 +684,13 @@ somáticas *de novo* y no tanto a variantes heredadas de los padres.
 
 Por el contrario, la **edad** ($p = 0,462$), el **recuento de glóbulos
 blancos** ($p = 0,501$) y el **recuento de células sanguíneas**
-($p = 0,316$) no resultan estadísticamente significativos. En biología,
-esto encaja con que en este grupo de edad las diferencias etarias son
-acotadas y con que los recuentos sanguíneos generales no suelen
-alterarse de forma clara ni constante por el simple hecho de tener
-cáncer.
+($p = 0,316$) no resultan estadísticamente significativos.
 
-En conjunto, se rechaza la hipótesis nula de forma parcial: dentro de
+Esto encaja con que en este grupo de edad las diferencia son mínimos y
+que los recuentos sanguíneos generales no suelen alterarse de forma
+clara ni constante por el simple hecho de tener cáncer.
+
+Como resumen, se rechaza la hipótesis nula de forma parcial: dentro de
 este modelo, los antecedentes genéticos maternos y paternos sí muestran
 una relación significativa con el diagnóstico de cáncer, mientras que la
 edad y los recuentos de glóbulos blancos y células sanguíneas no aportan
@@ -680,7 +708,7 @@ la mayoría de los casos aparecen sin variantes registradas en ninguno de
 los progenitores y que la herencia materna y paterna actúan de manera
 independiente entre sí, lo cual es coherente con el peso que tienen las
 **mutaciones somáticas adquiridas (*de novo*)** y los factores
-ambientales frente a la herencia geminal clásica, especialmente al
+ambientales frente a la herencia germinal clásica, especialmente al
 comparar el cáncer con otros trastornos estrictamente monogénicos o
 mitocondriales.
 
@@ -738,60 +766,22 @@ diagramas de cajas (boxplots) para las **variables numéricas**
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos descriptivos leber-1.png" alt="Gráfico 4. Distribución por género en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_descriptivos_leber-1.png" alt="Gráfico 4. Distribución de las variables categóricas en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 4. Distribución por género en pacientes con LHON.
+Gráfico 4. Distribución de las variables categóricas en pacientes con
+LHON.
 </p>
 
 </div>
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos descriptivos leber-2.png" alt="Gráfico 5. Presencia de gen materno en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_descriptivos_leber-2.png" alt="Gráfico 5. Distribución de las variables numéricas en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 5. Presencia de gen materno en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos descriptivos leber-3.png" alt="Gráfico 6. Presencia de gen paterno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 6. Presencia de gen paterno en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos descriptivos leber-4.png" alt="Gráfico 7. Distribución de la edad en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 7. Distribución de la edad en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos descriptivos leber-5.png" alt="Gráfico 8. Recuento de glóbulos rojos en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 8. Recuento de glóbulos rojos en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos descriptivos leber-6.png" alt="Gráfico 9. Recuento de glóbulos blancos en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 9. Recuento de glóbulos blancos en pacientes con LHON.
+Gráfico 5. Distribución de las variables numéricas en pacientes con
+LHON.
 </p>
 
 </div>
@@ -825,32 +815,11 @@ test de independencia de chi-cuadrado.
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos_chisq_leber-1.png" alt="Gráfico 10. Herencia paterna según gen materno en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_chisq_leber-1.png" alt="Gráfico 6. Comparación de proporciones entre gen materno, gen paterno y género en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 10. Herencia paterna según gen materno en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_chisq_leber-2.png" alt="Gráfico 11. Distribución por género según gen materno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 11. Distribución por género según gen materno en pacientes con
-LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_chisq_leber-3.png" alt="Gráfico 12. Distribución por género según gen paterno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 12. Distribución por género según gen paterno en pacientes con
-LHON.
+Gráfico 6. Comparación de proporciones entre gen materno, gen paterno y
+género en pacientes con LHON.
 </p>
 
 </div>
@@ -921,64 +890,22 @@ cajas con dispersión de puntos (`geom_jitter()`), seguidos de la prueba
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos_ttest_leber-1.png" alt="Gráfico 13. Edad según gen materno en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_ttest_leber-1.png" alt="Gráfico 7. Comparación de edad, glóbulos rojos y glóbulos blancos según gen materno en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 13. Edad según gen materno en pacientes con LHON.
+Gráfico 7. Comparación de edad, glóbulos rojos y glóbulos blancos según
+gen materno en pacientes con LHON.
 </p>
 
 </div>
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos_ttest_leber-2.png" alt="Gráfico 14. Edad según gen paterno en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_ttest_leber-2.png" alt="Gráfico 8. Comparación de edad, glóbulos rojos y glóbulos blancos según gen paterno en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 14. Edad según gen paterno en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_ttest_leber-3.png" alt="Gráfico 15. Recuento de glóbulos rojos según gen materno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 15. Recuento de glóbulos rojos según gen materno en pacientes
-con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_ttest_leber-4.png" alt="Gráfico 16. Recuento de glóbulos rojos según gen paterno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 16. Recuento de glóbulos rojos según gen paterno en pacientes
-con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_ttest_leber-5.png" alt="Gráfico 17. Recuento de glóbulos blancos según gen materno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 17. Recuento de glóbulos blancos según gen materno en pacientes
-con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_ttest_leber-6.png" alt="Gráfico 18. Recuento de glóbulos blancos según gen paterno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 18. Recuento de glóbulos blancos según gen paterno en pacientes
-con LHON.
+Gráfico 8. Comparación de edad, glóbulos rojos y glóbulos blancos según
+gen paterno en pacientes con LHON.
 </p>
 
 </div>
@@ -1716,12 +1643,12 @@ Info_sesion <- sessionInfo()
 print(Info_sesion)
 ```
 
-    ## R version 4.6.2 (2026-10-29 ucrt)
+    ## R version 4.4.3 (2025-02-28 ucrt)
     ## Platform: x86_64-w64-mingw32/x64
     ## Running under: Windows 11 x64 (build 26300)
     ## 
     ## Matrix products: default
-    ##   LAPACK version 3.12.1
+    ## 
     ## 
     ## locale:
     ## [1] LC_COLLATE=Spanish_Spain.utf8  LC_CTYPE=Spanish_Spain.utf8   
@@ -1735,15 +1662,15 @@ print(Info_sesion)
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] knitr_1.52     dplyr_1.2.1    ggplot2_4.0.4  gitcreds_0.1.2 usethis_3.2.2 
+    ## [1] knitr_1.52     dplyr_1.2.1    ggplot2_4.0.3  gitcreds_0.1.2 usethis_3.2.2 
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] vctrs_0.7.3        cli_3.6.6          rlang_1.3.0        xfun_0.62         
-    ##  [5] purrr_1.2.2        generics_0.1.4     S7_1.0.0           labeling_0.4.3    
-    ##  [9] glue_1.8.1         htmltools_0.5.9    stats4_4.6.2       scales_1.4.0      
-    ## [13] rmarkdown_2.32     grid_4.6.2         tibble_3.3.1       evaluate_1.0.5    
-    ## [17] fastmap_1.2.0      yaml_2.3.12        lifecycle_1.0.5    compiler_4.6.2    
-    ## [21] fs_2.1.0           RColorBrewer_1.1-3 pkgconfig_2.0.3    rstudioapi_0.19.0 
-    ## [25] farver_2.1.2       digest_0.6.39      viridisLite_0.4.3  R6_2.6.1          
-    ## [29] tidyselect_1.2.1   pillar_1.11.1      magrittr_2.0.5     withr_3.0.3       
-    ## [33] tools_4.6.2        gtable_0.3.6
+    ##  [1] vctrs_0.7.3        cli_3.6.4          rlang_1.2.0        xfun_0.57         
+    ##  [5] purrr_1.2.2        generics_0.1.4     S7_0.2.2           labeling_0.4.3    
+    ##  [9] glue_1.8.0         htmltools_0.5.9    scales_1.4.0       rmarkdown_2.32    
+    ## [13] grid_4.4.3         tibble_3.2.1       evaluate_1.0.5     fastmap_1.2.0     
+    ## [17] yaml_2.3.12        lifecycle_1.0.5    compiler_4.4.3     fs_2.1.0          
+    ## [21] RColorBrewer_1.1-3 pkgconfig_2.0.3    rstudioapi_0.19.0  farver_2.1.2      
+    ## [25] digest_0.6.39      viridisLite_0.4.2  R6_2.6.1           tidyselect_1.2.1  
+    ## [29] pillar_1.10.1      magrittr_2.0.3     withr_3.0.2        tools_4.4.3       
+    ## [33] gtable_0.3.6
