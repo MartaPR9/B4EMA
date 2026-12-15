@@ -1,7 +1,7 @@
 **B4. Predict the genetic disorders dataset-of genomes**
 ================
 Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín
-2026-12-14
+2026-12-15
 
 - [1 **Introducción**.](#1-introducción)
   - [1.1 Contexto y origen de los
@@ -20,10 +20,22 @@ Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín
 - [3 **Materiales y métodos**.](#3-materiales-y-métodos)
   - [3.1 Materiales.](#31-materiales)
   - [3.2 Métodos.](#32-métodos)
+- [4 Conclusiones generales.](#4-conclusiones-generales)
+- [5 Declaración del uso de Inteligencia
+  Artificial.](#5-declaración-del-uso-de-inteligencia-artificial)
+- [6 Referencias.](#6-referencias)
+- [7 Información de la sesión.](#7-información-de-la-sesión)
 
-|  |  |  |
-|:--:|:--:|:--:|
-| <img src="Imagenes/Logo_UCO.png" style="width:30.0%" /> | **Curso 2026/2027** <br><br> **Asignatura: Computación, interpretación y presentación de datos en Biología** | <img src="Imagenes/Logo_FacCiencias.png" style="width:33.0%" /> |
+| Universidad de Córdoba |  | Facultad de Ciencias |
+|:--:|----|:--:|
+| <img src="Imagenes/Logo_UCO.png" style="width:30.0%" /> | Curso 2026/2027 <br><br> Asignatura: Computación, interpretación y presentación de datos en Biología | <img src="Imagenes/Logo_FacCiencias.png" style="width:33.0%" /> |
+
+<!-- Texto justificado en HTML (para que aparezca en el Github Pages)
+En el repositorio Github ignora los estilos y el texto entonces queda a la izquierda -->
+
+<style>
+p {text-align: justify;}
+</style>
 
 # 1 **Introducción**.
 
@@ -126,10 +138,11 @@ informe además del conjunto de datos depurado
 observaciones:
 
 ``` r
+#Paquetes que usamos en todo el informe: 
 library(usethis)
 library(gitcreds)
-library(ggplot2)
-library(dplyr)
+library(ggplot2)#gráficos
+library(dplyr) #filrar y resumir datos
 library(knitr)
 ```
 
@@ -137,6 +150,7 @@ Importar dataset limpio (usamos row.names = 1 para eliminar la primera
 columna que no tiene información de nuestras variables).
 
 ``` r
+#Leemos el CSV limpio, que está en la misma carpeta que en este documento. 
 datos_limpios <- read.csv("train_genetic_disorders.csv/data_seleccion_limpio.csv", row.names = 1)
 ```
 
@@ -327,7 +341,7 @@ cancer_herencia %>%
   ggplot(aes(x = Genes.in.mother.s.side, fill = Paternal.gene)) +
   geom_bar(position = "fill", alpha = 0.9) +
   scale_y_continuous(labels = scales::percent) +
-  scale_fill_viridis_d(option = "viridis") + 
+  scale_fill_viridis_d(option = "viridis", end = 0.85) + 
   labs(
     title = "Herencia paterna según variante materna\nen pacientes con Cáncer",
     x = "Variante en genes maternos",
@@ -339,7 +353,7 @@ cancer_herencia %>%
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/gráfico_1-1.png" alt="Gráfico 1. Gráfico de barras apliadas en proporciones (100%)"  />
+<img src="index_files/figure-gfm/gráfico_1-1.png" alt="Gráfico 1. Gráfico de barras apliadas en proporciones (100%)" width="85%" />
 <p class="caption">
 
 Gráfico 1. Gráfico de barras apliadas en proporciones (100%)
@@ -354,15 +368,17 @@ tabla_herencia <- table(
   Materno = cancer_herencia$Genes.in.mother.s.side,
   Paterno = cancer_herencia$Paternal.gene
 )
-print(tabla_herencia)
+knitr::kable(tabla_herencia, align = "c", caption = "Tabla 3. Herencia materna frente a paterna en cáncer")
 ```
 
-    ##        Paterno
-    ## Materno No Yes
-    ##     No  46  11
-    ##     Yes 20   2
+|     | No  | Yes |
+|-----|:---:|:---:|
+| No  | 46  | 11  |
+| Yes | 20  |  2  |
 
-En la tabla de contingencia y el gráfico resultante se observa que la
+Tabla 3. Herencia materna frente a paterna en cáncer
+
+En la tabla de contingencia y el gráfico obtenida se observa que la
 mayoría de los pacientes no registra variantes en ninguno de los dos
 progenitores (**46 casos, 58,23 %**), mientras que cuando existe
 implicación genética esta suele presentarse de forma aislada: **20
@@ -373,6 +389,13 @@ coincidencia simultánea de variantes maternas y paternas es minoritaria
 en un porcentaje cercano al 9–10 % dentro del grupo con variante materna
 frente a aproximadamente un 19–20 % de variante paterna entre quienes no
 tienen variante materna.
+
+<details>
+
+<summary>
+
+<strong> Ver salida completa de R: Fisher y chi-cuadrado</strong>
+</summary>
 
 ``` r
 fisher.test(tabla_herencia) 
@@ -403,10 +426,13 @@ chisq.test(tabla_herencia)
     ## data:  tabla_herencia
     ## X-squared = 0.57508, df = 1, p-value = 0.4482
 
+</details>
+
 Al evaluar estadísticamente esta relación, el bajo número de
 observaciones en la casilla conjunta (con una frecuencia esperada
-inferior a 5) aconseja priorizar la **prueba exacta de Fisher**,
-apoyándose en la prueba de **chi-cuadrado (**$\chi^2$) como complemento.
+inferior a 5) utilizamos la **prueba exacta de Fisher**, aproyándonos en
+la prueba de **chi-cuadrado (**$\chi^2$).
+
 Tanto la prueba exacta de Fisher ($p = 0,3338$, *odds ratio* $= 0,42$)
 como el contraste de chi-cuadrado ($p > 0,05$, con la correspondiente
 advertencia de R por baja frecuencia esperada) indican que no existe
@@ -422,21 +448,20 @@ glóbulos blancos (`White.Blood.cell.count..thousand.per.microliter.`).
 
 Para explorar visualmente si los pacientes con variante materna
 (`Genes.in.mother.s.side`) o paterna (`Paternal.gene`) presentan niveles
-de leucocitos disitntos respecto a quienes no tienen antecedentes
+de leucocitos distintos respecto a quienes no tienen antecedentes
 registrados, se representaron curvas de densidad superpuestas.
 
 Dado que los subgrupos con variantes genéticas cuentan con un número
 reducido de observaciones frente a los grupos sin variante, las curvas
 de densidad permiten comparar de forma clara y continua dónde se
-concentran los valroes más frecuentes y comprobar si ambas
-distribuciones se solapan o se desplazan entre sí, sirviendo de base
-antes de aplicar el contraste estadístico correspondiente.
+concentran los valores más frecuentes y comprobar si ambas
+distribuciones se solapan o se desplazan entre sí.
 
 ``` r
 cancer_herencia %>% 
   ggplot(aes(x = White.Blood.cell.count..thousand.per.microliter.,
              fill = Genes.in.mother.s.side)) + 
-  scale_fill_viridis_d(option = "viridis") +
+  scale_fill_viridis_d(option = "viridis", end = 0.85) +
   geom_density(alpha = 0.5) +  
   labs(x = "Glóbulos blancos (miles / µl", 
        y = "Densidad", 
@@ -446,20 +471,20 @@ cancer_herencia %>%
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/variante_materna-1.png" alt="Gráico 1: Distribución de glóbulos blancos según variante materna" width="60%" />
+<img src="index_files/figure-gfm/variante_materna-1.png" alt="Figura 2. Glóbulos blancos según la variante materna en cáncer." width="60%" />
 <p class="caption">
 
-Gráico 1: Distribución de glóbulos blancos según variante materna
+Figura 2. Glóbulos blancos según la variante materna en cáncer.
 </p>
 
 </div>
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/variante_paterna-1.png" alt="Gráico 2: Distribución de glóbulos blancos según variante paterna" width="60%" />
+<img src="index_files/figure-gfm/variante_paterna-1.png" alt="Figura 3. Glóbulos blancos según la variante paterna en cáncer" width="60%" />
 <p class="caption">
 
-Gráico 2: Distribución de glóbulos blancos según variante paterna
+Figura 3. Glóbulos blancos según la variante paterna en cáncer
 </p>
 
 </div>
@@ -550,6 +575,13 @@ A diferencia de los contrastes bivariantes anteriores, esto va a
 permitir estimar el efecto de cada variable controlando simultáneamente
 el resto de predictores incluidos en la hipótesis.
 
+<details>
+
+<summary>
+
+<strong> Ver salida completa de R: GLM del cáncer </strong>
+<summary>
+
     ## 
     ## Call:
     ## glm(formula = es_cancer ~ Patient.Age + Genes.in.mother.s.side + 
@@ -592,7 +624,7 @@ AIC(modelo_glm_cancer)
 modelo_glm_cancer_reducido <- glm(
   es_cancer ~ Genes.in.mother.s.side + Paternal.gene,
   data = datos_glm_cancer,
-  family = binomial(link = "logit")
+  family = binomial()
 )
 
 AIC(modelo_glm_cancer, modelo_glm_cancer_reducido)
@@ -628,17 +660,18 @@ summary(modelo_pasoapaso_cancer)
     ## 
     ## Number of Fisher Scoring iterations: 6
 
+</details>
+
 Al ajustar el modelo lineal generalizado (GLM) binomial para estudiar el
 **Cáncer** junto con todas las variables de la hipótesis ($n = 567$,
 `AIC = r round(AIC(modelo_glm_cancer), 2)`), el modelo mejora frente al
 modelo nulo.
 
 Además, al simplificar el ajuste dejando únicamente las variables
-significativas (`modelo_glm_cancer_reducido`), el criterio de
-información desciende hasta
-`AIC = r round(AIC(modelo_glm_cancer_reducido), 2)`, lo que confirma que
-prescindir de las variables no significativas mejora la eficiencia del
-modelo sin perder capacidad explicativa.
+maternas y paternas (`modelo_glm_cancer_reducido`), el AIC desciende
+hasta `AIC = r round(AIC(modelo_glm_cancer_reducido), 2)`, lo que
+confirma que prescindir de las variables no significativas mejora la
+eficiencia del modelo sin perder capacidad explicativa.
 
 Tanto las **variantes genéticas maternas** ($\beta = -2,14$,
 $p = 2,03 \times 10^{-13}$) como las **variantes genéticas paternas**
@@ -651,13 +684,13 @@ somáticas *de novo* y no tanto a variantes heredadas de los padres.
 
 Por el contrario, la **edad** ($p = 0,462$), el **recuento de glóbulos
 blancos** ($p = 0,501$) y el **recuento de células sanguíneas**
-($p = 0,316$) no resultan estadísticamente significativos. En biología,
-esto encaja con que en este grupo de edad las diferencias etarias son
-acotadas y con que los recuentos sanguíneos generales no suelen
-alterarse de forma clara ni constante por el simple hecho de tener
-cáncer.
+($p = 0,316$) no resultan estadísticamente significativos.
 
-En conjunto, se rechaza la hipótesis nula de forma parcial: dentro de
+Esto encaja con que en este grupo de edad las diferencia son mínimos y
+que los recuentos sanguíneos generales no suelen alterarse de forma
+clara ni constante por el simple hecho de tener cáncer.
+
+Como resumen, se rechaza la hipótesis nula de forma parcial: dentro de
 este modelo, los antecedentes genéticos maternos y paternos sí muestran
 una relación significativa con el diagnóstico de cáncer, mientras que la
 edad y los recuentos de glóbulos blancos y células sanguíneas no aportan
@@ -675,7 +708,7 @@ la mayoría de los casos aparecen sin variantes registradas en ninguno de
 los progenitores y que la herencia materna y paterna actúan de manera
 independiente entre sí, lo cual es coherente con el peso que tienen las
 **mutaciones somáticas adquiridas (*de novo*)** y los factores
-ambientales frente a la herencia geminal clásica, especialmente al
+ambientales frente a la herencia germinal clásica, especialmente al
 comparar el cáncer con otros trastornos estrictamente monogénicos o
 mitocondriales.
 
@@ -733,60 +766,22 @@ diagramas de cajas (boxplots) para las **variables numéricas**
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos descriptivos leber-1.png" alt="Gráfico 4. Distribución por género en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_descriptivos_leber-1.png" alt="Gráfico 4. Distribución de las variables categóricas en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 4. Distribución por género en pacientes con LHON.
+Gráfico 4. Distribución de las variables categóricas en pacientes con
+LHON.
 </p>
 
 </div>
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos descriptivos leber-2.png" alt="Gráfico 5. Presencia de gen materno en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_descriptivos_leber-2.png" alt="Gráfico 5. Distribución de las variables numéricas en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 5. Presencia de gen materno en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos descriptivos leber-3.png" alt="Gráfico 6. Presencia de gen paterno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 6. Presencia de gen paterno en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos descriptivos leber-4.png" alt="Gráfico 7. Distribución de la edad en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 7. Distribución de la edad en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos descriptivos leber-5.png" alt="Gráfico 8. Recuento de glóbulos rojos en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 8. Recuento de glóbulos rojos en pacientes con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos descriptivos leber-6.png" alt="Gráfico 9. Recuento de glóbulos blancos en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 9. Recuento de glóbulos blancos en pacientes con LHON.
+Gráfico 5. Distribución de las variables numéricas en pacientes con
+LHON.
 </p>
 
 </div>
@@ -820,35 +815,22 @@ test de independencia de chi-cuadrado.
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos_chisq_leber-1.png" alt="Gráfico 10. Herencia paterna según gen materno en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_chisq_leber-1.png" alt="Gráfico 6. Comparación de proporciones entre gen materno, gen paterno y género en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 10. Herencia paterna según gen materno en pacientes con LHON.
+Gráfico 6. Comparación de proporciones entre gen materno, gen paterno y
+género en pacientes con LHON.
 </p>
 
 </div>
 
-<div class="figure" style="text-align: center">
+<details>
 
-<img src="index_files/figure-gfm/graficos_chisq_leber-2.png" alt="Gráfico 11. Distribución por género según gen materno en pacientes con LHON." width="60%" />
-<p class="caption">
+<summary>
 
-Gráfico 11. Distribución por género según gen materno en pacientes con
-LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_chisq_leber-3.png" alt="Gráfico 12. Distribución por género según gen paterno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 12. Distribución por género según gen paterno en pacientes con
-LHON.
-</p>
-
-</div>
+<strong>Ver salida completa de R: tests de independencia en
+LHON</strong>
+</summary>
 
 ``` r
 # Test de independencia gen materno vs gen paterno
@@ -886,6 +868,8 @@ print(chisq_padre_genero)
     ## data:  valores_paternos and valores_genero
     ## X-squared = 1.3019, df = 2, p-value = 0.5215
 
+</details>
+
 Todos los cruces entre el gen materno, el gen paterno y el género
 arrojaron valores de $p > 0,05$. Por tanto, no se rechaza la hipótesis
 nula: la presencia del gen hereditario materno es independiente del sexo
@@ -906,67 +890,32 @@ cajas con dispersión de puntos (`geom_jitter()`), seguidos de la prueba
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos_ttest_leber-1.png" alt="Gráfico 13. Edad según gen materno en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_ttest_leber-1.png" alt="Gráfico 7. Comparación de edad, glóbulos rojos y glóbulos blancos según gen materno en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 13. Edad según gen materno en pacientes con LHON.
+Gráfico 7. Comparación de edad, glóbulos rojos y glóbulos blancos según
+gen materno en pacientes con LHON.
 </p>
 
 </div>
 
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/graficos_ttest_leber-2.png" alt="Gráfico 14. Edad según gen paterno en pacientes con LHON." width="60%" />
+<img src="index_files/figure-gfm/graficos_ttest_leber-2.png" alt="Gráfico 8. Comparación de edad, glóbulos rojos y glóbulos blancos según gen paterno en pacientes con LHON." width="85%" />
 <p class="caption">
 
-Gráfico 14. Edad según gen paterno en pacientes con LHON.
+Gráfico 8. Comparación de edad, glóbulos rojos y glóbulos blancos según
+gen paterno en pacientes con LHON.
 </p>
 
 </div>
 
-<div class="figure" style="text-align: center">
+<details>
 
-<img src="index_files/figure-gfm/graficos_ttest_leber-3.png" alt="Gráfico 15. Recuento de glóbulos rojos según gen materno en pacientes con LHON." width="60%" />
-<p class="caption">
+<summary>
 
-Gráfico 15. Recuento de glóbulos rojos según gen materno en pacientes
-con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_ttest_leber-4.png" alt="Gráfico 16. Recuento de glóbulos rojos según gen paterno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 16. Recuento de glóbulos rojos según gen paterno en pacientes
-con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_ttest_leber-5.png" alt="Gráfico 17. Recuento de glóbulos blancos según gen materno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 17. Recuento de glóbulos blancos según gen materno en pacientes
-con LHON.
-</p>
-
-</div>
-
-<div class="figure" style="text-align: center">
-
-<img src="index_files/figure-gfm/graficos_ttest_leber-6.png" alt="Gráfico 18. Recuento de glóbulos blancos según gen paterno en pacientes con LHON." width="60%" />
-<p class="caption">
-
-Gráfico 18. Recuento de glóbulos blancos según gen paterno en pacientes
-con LHON.
-</p>
-
-</div>
+<strong>Ver salida completa de R: t de Student en LHON</strong>
+</summary>
 
 ``` r
 # Extraemos vectores numéricos
@@ -1074,6 +1023,8 @@ t.test(g_blancos ~ valores_paternos)
     ##  mean in group No mean in group Yes 
     ##          7.613892          7.374801
 
+</details>
+
 Al comparar las medias de **edad, glóbulos rojos y glóbulos blancos**
 según la **presencia** (Yes) o **ausencia** (No) del **gen materno (y
 paterno)**, todos los contrastes obtuvieron valores de $p > 0,05$. En
@@ -1092,6 +1043,13 @@ modelo lineal generalizado (GLM) de familia binomial para comprobar si
 la edad, el género y los recuentos sanguíneos explican de manera
 multivariante la presencia del gen materno (omitiendo el modelo para el
 gen paterno).
+
+<details>
+
+<summary>
+
+<strong>Ver salida completa de R: GLM de LHON</strong>
+</summary>
 
 ``` r
 modelo_glm_madre <- glm(Genes.in.mother.s.side ~ Patient.Age + Gender + Blood.cell.count..mcL. + White.Blood.cell.count..thousand.per.microliter., data = datos_leber, family = binomial)
@@ -1130,6 +1088,8 @@ summary(modelo_glm_madre)
     ## AIC: 537.72
     ## 
     ## Number of Fisher Scoring iterations: 4
+
+</details>
 
 Al evaluar los resultados del modelo de regresión logística (AIC =
 537.72), ninguna de las variables explicativas resultó estadísticamente
@@ -1225,7 +1185,7 @@ los glóbulos rojos (4,87 frente a 4,90 mcL) y los glóbulos blancos (7,78
 frente a 7,46 miles/µL) son prácticamente idénticos en ambas
 enfermedades.
 
-#### 3.2.3.1 Comparación de variables categóricas: género y herencia de los padres.
+#### 3.2.3.1 Comparación de las variables categóricas: género y herencia de los padres.
 
 Para comprobar si la proporción de pacientes según el sexo biológico
 (`Gender`) y la presencia de antecedentes genéticos maternos
@@ -1236,59 +1196,239 @@ chi-cuadrado (`chisq.test()`). Al usar proporciones se evita que la
 diferencia de tamaño muestral entre ambos grupos (79 frente a 488
 pacientes) distorsione la comparación visual en los gráficos.
 
+``` r
+# Gráfico 1: Patología vs Género
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, fill = Gender)) +
+  geom_bar(position = "fill", alpha = 0.9) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_viridis_d(option = "viridis") +
+  labs(
+    title = "Distribución por género en Cáncer vs. Leber",
+    x = "Patología",
+    y = "Porcentaje de pacientes (%)",
+    fill = "Género"
+  ) +
+  theme_minimal()
+```
+
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/comparacion_graficos-1.png" alt="Gráfico 19. Distribución porcentual por género según patología (Cáncer vs. LHON)." width="60%" />
+<img src="index_files/figure-gfm/comparacion_categoricas-1.png" alt="Gráfico 19. Distribución por género según patología (Cáncer vs. LHON)." width="60%" />
 <p class="caption">
 
-Gráfico 19. Distribución porcentual por género según patología (Cáncer
-vs. LHON).
+Gráfico 19. Distribución por género según patología (Cáncer vs. LHON).
 </p>
 
 </div>
 
+``` r
+# Gráfico 2: Patología vs Gen materno
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, fill = Genes.in.mother.s.side)) +
+  geom_bar(position = "fill", alpha = 0.9) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_viridis_d(option = "viridis") +
+  labs(
+    title = "Presencia de gen materno en Cáncer vs. Leber",
+    x = "Patología",
+    y = "Porcentaje de pacientes (%)",
+    fill = "Gen materno"
+  ) +
+  theme_minimal()
+```
+
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/comparacion_graficos-2.png" alt="Gráfico 20. Proporción de variantes en el gen materno según patología (Cáncer vs. LHON)." width="60%" />
+<img src="index_files/figure-gfm/comparacion_categoricas-2.png" alt="Gráfico 20. Presencia de gen materno según patología (Cáncer vs. LHON)." width="60%" />
 <p class="caption">
 
-Gráfico 20. Proporción de variantes en el gen materno según patología
-(Cáncer vs. LHON).
+Gráfico 20. Presencia de gen materno según patología (Cáncer vs. LHON).
 </p>
 
 </div>
 
+``` r
+# Gráfico 3: Patología vs Gen paterno
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, fill = Paternal.gene)) +
+  geom_bar(position = "fill", alpha = 0.9) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_viridis_d(option = "viridis", end = 0.85) +
+  labs(
+    title = "Presencia de gen paterno en Cáncer vs. Leber",
+    x = "Patología",
+    y = "Porcentaje de pacientes (%)",
+    fill = "Gen paterno"
+  ) +
+  theme_minimal()
+```
+
 <div class="figure" style="text-align: center">
 
-<img src="index_files/figure-gfm/comparacion_graficos-3.png" alt="Gráfico 21. Proporción de variantes en el gen paterno según patología (Cáncer vs. LHON)." width="60%" />
+<img src="index_files/figure-gfm/comparacion_categoricas-3.png" alt="Gráfico 21. Presencia de gen paterno según patología (Cáncer vs. LHON)." width="60%" />
 <p class="caption">
 
-Gráfico 21. Proporción de variantes en el gen paterno según patología
-(Cáncer vs. LHON).
+Gráfico 21. Presencia de gen paterno según patología (Cáncer vs. LHON).
 </p>
 
 </div>
 
-En los gráficos obtenidos se observa un comportamiento muy similar entre
-ambos grupos diagnósticos en todas las variables cuantitativas
-analizadas:
+En estos diagramas, se aprecian dos comportamientos claramente
+diferenciados entre las variables demográficas y las genéticas:
 
-- **Edad del paciente (`Patient.Age`):** tanto el grupo de *Cáncer* como
-  el de *Neuropatía óptica hereditaria de Leber* abarcan exactamente el
-  mismo rango etario pediátrico (de 0 a 14 años) y muestran
-  distribuciones muy equilibradas, con una ligera concentración en
-  edades intermedias alrededor de los 7–8 años en ambas patologías.
-- **Recuento de glóbulos rojos (`Blood.cell.count..mcL.`):** las cajas y
-  la dispersión de puntos de ambas enfermedades se sitúan prácticamente
-  a la misma altura, centradas en torno a los 4,88–4,90 mcL y con una
-  amplitud intercuartílica muy estrecha y coincidente.
-- **Recuento de glóbulos blancos
-  (`White.Blood.cell.count..thousand.per.microliter.`):** las medianas y
-  el rango de dispersión vuelven a solaparse de forma casi idéntica en
-  torno a los 7,4–7,5 miles/µL, sin apreciarse desplazamientos marcados
-  hacia valores altos o bajos en ninguna de las dos patologías.
+- **Homogeneidad en el sexo biológico**: las barras correspondientes al
+  Cáncer y a la Neuropatía óptica hereditaria de Leber presentan
+  prácticamente la **misma altura** en sus tres franjas (`Ambiguous`,
+  `Female` y `Male`), repartiéndose cada categoría en torno a un tercio
+  del total en ambas patologías.
+- **Inversión marcada en la carga genética parental:** tanto en el gen
+  materno como en el paterno, las proporciones se invierten por completo
+  al comparar ambas enfermedades. Mientras que en la **Neuropatía de
+  Leber** predomina de forma mayoritaria el bloque correspondiente a la
+  presencia de variante genética (`Yes`), en el **Cáncer** ocurre justo
+  lo contrario, dominando ampliamente el bloque de ausencia de
+  antecedentes (`No`).
 
-**ANÁLISIS**
+Para comprobar si estas diferencias visuales en la carga hereditaria son
+estadísticamente significativas y confirmar que la distribución por
+género es realmente independiente de la patología, se aplicó a
+continuación el contraste de independencia de **chi-cuadrado
+($\chi^2$)** sobre sus respectivas tablas de contingencia:
+
+``` r
+chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Gender))
+```
+
+    ## 
+    ##  Pearson's Chi-squared test
+    ## 
+    ## data:  table(datos_limpios$Disorder.Subclass, datos_limpios$Gender)
+    ## X-squared = 0.032945, df = 2, p-value = 0.9837
+
+``` r
+chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Genes.in.mother.s.side))
+```
+
+    ## 
+    ##  Pearson's Chi-squared test with Yates' continuity correction
+    ## 
+    ## data:  table(datos_limpios$Disorder.Subclass, datos_limpios$Genes.in.mother.s.side)
+    ## X-squared = 74.547, df = 1, p-value < 2.2e-16
+
+``` r
+chisq.test(table(datos_limpios$Disorder.Subclass, datos_limpios$Paternal.gene))
+```
+
+    ## 
+    ##  Pearson's Chi-squared test with Yates' continuity correction
+    ## 
+    ## data:  table(datos_limpios$Disorder.Subclass, datos_limpios$Paternal.gene)
+    ## X-squared = 56.672, df = 1, p-value = 5.148e-14
+
+Los resultados muestran un contraste muy claro entre las variables
+demográficas y las genéticas:
+
+- **Género** (`Gender`): el test de chi-cuadrado arroja un valor de
+  $p = 0,9837$ ($\chi^2 = 0,03$), confirmando que la distribución por
+  sexo es homogénea en ambas enfermedades (en torno al 30 % de mujeres,
+  33 % de hombres y 36 % de registro ambiguo en ambos grupos).
+
+- **Gen materno** (`Genes.in.mother.s.side`): existe una diferencia
+  estadísticamente muy significativa ($p = < 2.2 \times 10^{-16}$,
+  $\chi^2 = 74,55$). Mientras que en la Neuropatía de Leber el 76,64 %
+  de los pacientes (374 de 488) presenta implicación genética materna,
+  en el Cáncer solo ocurre en el 27,85 % (22 de 79).
+
+- **Gen paterno** (`Paternal.gene`): igualmente se observa una
+  asociación altamente significativa ($p = 5,15 \times 10^{-14}$,
+  $\chi^2 = 56,67$). El 62,50 % de los pacientes con Leber (305 de 488)
+  registra variantes paternas frente a apenas el 16,46 % en Cáncer (13
+  de 79).
+
+#### 3.2.3.2 Comparación de las variables numéricas: edad y recuentos hematológicos.
+
+Para evaluar si las pequeñas diferencias observadas en la edad y los
+recuentos sanguíneos entre ambos grupos son estadísticamente relevantes
+o se deben al azar muestral, se representaron diagramas de cajas con
+dispersión de puntos (`geom_boxplot() + geom_jitter()`) y se aplicó la
+prueba t de Student (`t.test()`) para muestras independientes.
+
+``` r
+# Edad vs patología
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, y = Patient.Age, color = Disorder.Subclass)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.25, alpha = 0.4) +
+  scale_color_viridis_d(option = "viridis", end = 0.85) +
+  labs(title = "Edad del paciente según la patología", x = "Patología", y = "Edad (años)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+<div class="figure" style="text-align: center">
+
+<img src="index_files/figure-gfm/comparacion_numericas-1.png" alt="Gráfico 22. Distribución de la edad según la patología." width="60%" />
+<p class="caption">
+
+Gráfico 22. Distribución de la edad según la patología.
+</p>
+
+</div>
+
+``` r
+# Glóbulos rojos vs patología
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, y = Blood.cell.count..mcL., color = Disorder.Subclass)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.25, alpha = 0.4) +
+  scale_color_viridis_d(option = "viridis", end = 0.85) +
+  labs(title = "Recuento de glóbulos rojos según la patología", x = "Patología", y = "Células sanguíneas (mcL)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+<div class="figure" style="text-align: center">
+
+<img src="index_files/figure-gfm/comparacion_numericas-2.png" alt="Gráfico 23. Recuento de glóbulos rojos según la patología." width="60%" />
+<p class="caption">
+
+Gráfico 23. Recuento de glóbulos rojos según la patología.
+</p>
+
+</div>
+
+``` r
+# Glóbulos blancos vs patología
+datos_limpios %>%
+  ggplot(aes(x = Disorder.Subclass, y = White.Blood.cell.count..thousand.per.microliter., color = Disorder.Subclass)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.25, alpha = 0.4) +
+  scale_color_viridis_d(option = "viridis", end = 0.85) +
+  labs(title = "Recuento de glóbulos blancos según la patología", x = "Patología", y = "Glóbulos blancos (miles/µL)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+<div class="figure" style="text-align: center">
+
+<img src="index_files/figure-gfm/comparacion_numericas-3.png" alt="Gráfico 24. Recuento de glóbulos blancos según la patología." width="60%" />
+<p class="caption">
+
+Gráfico 24. Recuento de glóbulos blancos según la patología.
+</p>
+
+</div>
+
+Al interpretar los tres gráficos resultantes, se observa que tanto la
+posición de las medianas como la amplitud de las cajas y la distribución
+de los puntos individuales **se solapan prácticamente por completo**
+entre el Cáncer y la Neuropatía óptica hereditaria de Leber en los tres
+parámetros evaluados (edad, glóbulos rojos y glóbulos blancos),
+anticipando visualmente la ausencia de diferencias clínicamente
+relevantes entre ambos grupos.
+
+**Interpretación**
 
 Para comprobar de manera objetiva si las ligeras diferencias visuales
 apreciadas entre las medianas y la dispersión de los grupos son
@@ -1296,6 +1436,13 @@ estadísticamente significativas o se deben simplemente a la variabilidad
 natural de la muestra, se realiza un contraste de hipótesis comparando
 las medias de cada variable entre ambas patologías mediante la prueba
 ***t* de Student** (`t.test()`):
+
+<details>
+
+<summary>
+
+<strong>Ver salida completa de R: t de Student entre patologías</strong>
+</summary>
 
 ``` r
 t.test(Patient.Age ~ Disorder.Subclass, data = datos_limpios)
@@ -1351,31 +1498,33 @@ t.test(White.Blood.cell.count..thousand.per.microliter. ~ Disorder.Subclass, dat
     ## mean in group Leber's hereditary optic neuropathy 
     ##                                          7.464460
 
+<details>
+
 Al analizar los resultados de las pruebas *t* de Student, se comprueba
 que **no existen diferencias estadísticamente significativas
 ($p > 0,05$) entre el Cáncer y la Neuropatía óptica hereditaria de
 Leber** en ninguna de las tres variables numéricas evaluadas,
 observándose además que en todos los casos el intervalo de confianza al
-95 % incluye el cero y que las cajas y nubes de puntos de los gráficos
-se solapan casi por completo. En concreto, la **edad media** es
-ligeramente superior en los pacientes con cáncer (**7,52 años**) frente
-a los diagnosticados con Leber (**6,80 años**), pero esta diferencia de
-apenas 0,72 años entra dentro de la variabilidad normal de la muestra
-($t = 1,43$, $p = 0,1551$, IC 95 %: $[-0,28;\ 1,73]$). De igual modo,
-los parámetros hematológicos muestran valores prácticamente idénticos en
+95% incluye el cero y que las cajas y nubes de puntos de los gráficos se
+solapan casi por completo. En concreto, la **edad media** es ligeramente
+superior en los pacientes con cáncer (**7,52 años**) frente a los
+diagnosticados con Leber (**6,80 años**), pero esta diferencia de apenas
+0,72 años entra dentro de la variabilidad normal de la muestra
+($t = 1,43$, $p = 0,1551$, IC 95%: $[-0,28; 1,73]$). De igual modo, los
+parámetros hematológicos muestran valores prácticamente idénticos en
 ambas enfermedades: el **recuento de glóbulos rojos** presenta una media
 de **4,87 mcL** en cáncer frente a **4,90 mcL** en Leber ($t = -1,34$,
-$p = 0,1836$, IC 95 %: $[-0,07;\ 0,01]$), y el **recuento de glóbulos
+$p = 0,1836$, IC 95%: $[-0,07; 0,01]$), y el **recuento de glóbulos
 blancos** se sitúa en una media de **7,78 miles/µL** en cáncer frente a
-**7,46 miles/µL** en Leber ($t = 0,92$, $p = 0,3605$, IC 95 %:
-$[-0,36;\ 0,98]$). Para nuestro proyecto, esto demuestra que el perfil
+**7,46 miles/µL** en Leber ($t = 0,92$, $p = 0,3605$, IC 95%:
+$[-0,36; 0,98]$). Para nuestro proyecto, esto demuestra que el perfil
 demográfico etario y las analíticas sanguíneas rutinarias son
 indistinguibles entre ambos grupos, por lo que no sirven como criterio
 clínico para diferenciar ambas patologías ni sugieren una alteración
 hematológica propia de una frente a la otra, cobrando aún más peso las
 diferencias genéticas halladas previamente.
 
-#### 3.2.3.2 Conclusión del análisis comparativo y relación entre ambas enfermedades.
+#### 3.2.3.3 Conclusión del análisis comparativo y relación entre ambas enfermedades.
 
 En conjunto, los resultados permiten **rechazar parcialmente la
 hipótesis nula**: el Cáncer y la Neuropatía óptica hereditaria de Leber
@@ -1402,6 +1551,31 @@ coherente con la naturaleza de ambas patologías:
   básicas carecen de especificidad diagnóstica frente a estas
   patologías, siendo indispensable recurrir a pruebas moleculares y de
   secuenciación genética específica.
+
+# 4 Conclusiones generales.
+
+- En **LHON**, la edad, el género y los recuentos sanguíneos no se
+  asocian con la presencia del gen materno, en cherencia con su herencia
+  mitocondrial exclusivamente materna.
+- El **cáncer**, los antecedentes genéticos maternos y paterno muestran
+  una relación significativa dentri del modelo conjunto, mientras que la
+  edad y los recuentos sanguíneos no aportan diferencias significativas.
+- Al comparar ambas patologías, el componente hereditario las diferencia
+  claramente, pero su perfil demográfico y hematológico básico es muy
+  similar.
+
+# 5 Declaración del uso de Inteligencia Artificial.
+
+Durante la elaboración de este trabajo se utilizó una herramienta de
+inteligencia artificial como apoyo para revisar la presentación del
+documento en RMarkdown, resolver errores, mejorar el formato de tablas y
+figuras y corregir erratas. También ayudó a detectar algunas
+inconsistencias entre el texto y los análisis realizados. Sin embargo,
+la selección de las variables, los análisis estadísticos y la
+interpretación de los resultados fueron realizados y comprobados por las
+propias autoras del proyecto.
+
+# 6 Referencias.
 
 <div id="refs" class="references csl-bib-body hanging-indent">
 
@@ -1461,3 +1635,42 @@ Instability.” *Progress in Nucleic Acid Research and Molecular Biology*
 </div>
 
 </div>
+
+# 7 Información de la sesión.
+
+``` r
+Info_sesion <- sessionInfo()
+print(Info_sesion)
+```
+
+    ## R version 4.4.3 (2025-02-28 ucrt)
+    ## Platform: x86_64-w64-mingw32/x64
+    ## Running under: Windows 11 x64 (build 26300)
+    ## 
+    ## Matrix products: default
+    ## 
+    ## 
+    ## locale:
+    ## [1] LC_COLLATE=Spanish_Spain.utf8  LC_CTYPE=Spanish_Spain.utf8   
+    ## [3] LC_MONETARY=Spanish_Spain.utf8 LC_NUMERIC=C                  
+    ## [5] LC_TIME=Spanish_Spain.utf8    
+    ## 
+    ## time zone: Europe/Madrid
+    ## tzcode source: internal
+    ## 
+    ## attached base packages:
+    ## [1] stats     graphics  grDevices utils     datasets  methods   base     
+    ## 
+    ## other attached packages:
+    ## [1] knitr_1.52     dplyr_1.2.1    ggplot2_4.0.3  gitcreds_0.1.2 usethis_3.2.2 
+    ## 
+    ## loaded via a namespace (and not attached):
+    ##  [1] vctrs_0.7.3        cli_3.6.4          rlang_1.2.0        xfun_0.57         
+    ##  [5] purrr_1.2.2        generics_0.1.4     S7_0.2.2           labeling_0.4.3    
+    ##  [9] glue_1.8.0         htmltools_0.5.9    scales_1.4.0       rmarkdown_2.32    
+    ## [13] grid_4.4.3         tibble_3.2.1       evaluate_1.0.5     fastmap_1.2.0     
+    ## [17] yaml_2.3.12        lifecycle_1.0.5    compiler_4.4.3     fs_2.1.0          
+    ## [21] RColorBrewer_1.1-3 pkgconfig_2.0.3    rstudioapi_0.19.0  farver_2.1.2      
+    ## [25] digest_0.6.39      viridisLite_0.4.2  R6_2.6.1           tidyselect_1.2.1  
+    ## [29] pillar_1.10.1      magrittr_2.0.3     withr_3.0.2        tools_4.4.3       
+    ## [33] gtable_0.3.6
