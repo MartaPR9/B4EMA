@@ -1,7 +1,7 @@
 **B4. Predict the genetic disorders dataset-of genomes**
 ================
 Elena Montero Solis, Marta Pedraza Ramírez y Alba Tortosa Galvín
-2026-12-15
+2026-12-16
 
 - [1 **Introducción**.](#1-introducción)
   - [1.1 Contexto y origen de los
@@ -89,9 +89,9 @@ criterio metodológico para seleccionar las patologías de estudio:
     **567 pacientes** (`79` con cáncer y `488` con neuropatía óptica).
     Debido a que la categoría *“Cancer”* agrupa múltiples tipos
     tumorales sin especificar el subtipo concreto y cuenta con un tamaño
-    muestral reducido ($n = 79$), la abordaremos mediante un análisis
+    muestral reducido (*n = 79*), la abordaremos mediante un análisis
     descriptivo básico, centrando el estudio estadístico principal en la
-    **Neuropatía óptica hereditaria de Leber** ($n = 488$), que ofrece
+    **Neuropatía óptica hereditaria de Leber** (*n = 488*), que ofrece
     mayor robustez y especificidad biológica.
 
 A nivel biomédico, ambas patologías representan modelos distintos de
@@ -132,7 +132,7 @@ clínica con el fin de explicar ambas patologías:
 | `Gender` | Categórica | Sexo biológico del paciente (*Male* / *Female*). |
 | `Genes.in.mother.s.side` | Categórica | Presencia de defectos genéticos heredados por vía materna (*Yes* / *No*). |
 | `Paternal.gene` | Categórica | Presencia de alteraciones genéticas en la línea familiar paterna (*Yes* / *No*). |
-| `Blood.cell.count..mcL.` | Numérica | Recuento total de células sanguíneas por microlitro ($\text{mcL}$). |
+| `Blood.cell.count..mcL.` | Numérica | Recuento total de células sanguíneas por microlitro (*mcL*). |
 | `White.Blood.cell.count..thousand.per.microliter.` | Numérica | Recuento de leucocitos o glóbulos blancos (miles por microlitro). |
 
 ### 1.3.1 Cargar *Libraries* y *Dataset* limpio.
@@ -414,12 +414,7 @@ en un porcentaje cercano al 9–10 % dentro del grupo con variante materna
 frente a aproximadamente un 19–20 % de variante paterna entre quienes no
 tienen variante materna.
 
-<details>
-
-<summary>
-
-<strong> Ver salida completa de R: Fisher y chi-cuadrado</strong>
-</summary>
+**Análisis de Fisher y Chi cuadrado**
 
 ``` r
 fisher.test(tabla_herencia) 
@@ -450,15 +445,13 @@ chisq.test(tabla_herencia)
     ## data:  tabla_herencia
     ## X-squared = 0.57508, df = 1, p-value = 0.4482
 
-</details>
-
 Al evaluar estadísticamente esta relación, el bajo número de
 observaciones en la casilla conjunta (con una frecuencia esperada
 inferior a 5) utilizamos la **prueba exacta de Fisher**, aproyándonos en
-la prueba de **chi-cuadrado (**$\chi^2$).
+la prueba de **chi-cuadrado**.
 
-Tanto la prueba exacta de Fisher ($p = 0,3338$, *odds ratio* $= 0,42$)
-como el contraste de chi-cuadrado ($p > 0,05$, con la correspondiente
+Tanto la prueba exacta de Fisher (*p = 0,3338*, *odds ratio* *= 0,42*)
+como el contraste de chi-cuadrado (*p \> 0,05*, con la correspondiente
 advertencia de R por baja frecuencia esperada) indican que no existe
 asociación estadísticamente significativa entre la herencia materna y la
 paterna en los pacientes con cáncer analizados.
