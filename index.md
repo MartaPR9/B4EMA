@@ -144,11 +144,11 @@ observaciones:
 
 ``` r
 #Paquetes que usamos en todo el informe: 
-library(usethis)
-library(gitcreds)
+library(usethis) #configurar carpetas, archivos, licencias, pruebas, dependencias y Git 
+library(gitcreds) #consultar, guardar y borrar credenciales de Git
 library(ggplot2)#gráficos
 library(dplyr) #filrar y resumir datos
-library(knitr)
+library(knitr) #creación de tablas
 ```
 
 Importar dataset limpio (usamos row.names = 1 para eliminar la primera
@@ -1571,13 +1571,6 @@ lo que la inteligencia artificial no sustituyó el criterio científico.
 <div id="refs" class="references csl-bib-body hanging-indent"
 entry-spacing="0">
 
-<div id="ref-gitcreds" class="csl-entry">
-
-Csárdi, Gábor. 2022. “Gitcreds: Query ’Git’ Credentials from ’r’.”
-<https://CRAN.R-project.org/package=gitcreds>.
-
-</div>
-
 <div id="ref-Cohorte_Swedish" class="csl-entry">
 
 Hedström, Johan, Maria Nilsson, Sofia Fagerström, Martin Engvall, Pete A
@@ -1634,49 +1627,7 @@ Instability.” *Progress in Nucleic Acid Research and Molecular Biology*
 
 </div>
 
-<div id="ref-ggplot2" class="csl-entry">
-
-Wickham, Hadley. 2016. “Ggplot2: Elegant Graphics for Data Analysis.”
-<https://ggplot2.tidyverse.org>.
-
 </div>
-
-<div id="ref-usethis" class="csl-entry">
-
-Wickham, Hadley, Jennifer Bryan, Malcolm Barrett, and Andy Teucher.
-2026. “Usethis: Automate Package and Project Setup.”
-<https://CRAN.R-project.org/package=usethis>.
-
-</div>
-
-<div id="ref-dplyr" class="csl-entry">
-
-Wickham, Hadley, Romain François, Lionel Henry, Kirill Müller, and Davis
-Vaughan. 2026. “Dplyr: A Grammar of Data Manipulation.”
-<https://CRAN.R-project.org/package=dplyr>.
-
-</div>
-
-<div id="ref-knitr" class="csl-entry">
-
-Xie, Yihui. 2024. “Knitr: A General-Purpose Package for Dynamic Report
-Generation in r.” <https://yihui.org/knitr/>.
-
-</div>
-
-</div>
-
-**Paquetes de R utilizados**
-
-- ([Wickham 2016](#ref-ggplot2))
-
-- ([Wickham, François, et al. 2026](#ref-dplyr))
-
-- ([Xie 2024](#ref-knitr))
-
-- ([Wickham, Bryan, et al. 2026](#ref-usethis))
-
-- ([Csárdi 2022](#ref-gitcreds))
 
 # 7 Información de la sesión.
 
