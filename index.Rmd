@@ -61,7 +61,7 @@ Teniendo en cuenta que nuestro objetivo es explorar asociaciones reales entre fa
 Tras analizar los registros del dataset original, aplicamos un doble criterio metodológico para seleccionar las patologías de estudio:
 
 1.  **Criterio de calidad de datos (menor porcentaje de valores ausentes)**: seleccionamos las dos subclases diagnósticas (`Disorder.Subclass`) que presentaban la menor proporción de celdas vacías o valores perdidos (`NA`) en todo el dataset: el **Cáncer** (4,59 % de datos ausentes) y la **Neuropatía óptica hereditaria de Leber** (4,91 % de datos ausentes).
-2.  **Criterio de representatividad muestral y especificidad clínica**: tras eliminar las filas incompletas, obtuvimos una muestra final de **567 pacientes** (`79` con cáncer y `488` con neuropatía óptica). Debido a que la categoría *"Cancer"* agrupa múltiples tipos tumorales sin especificar el subtipo concreto y cuenta con un tamaño muestral reducido ($n = 79$), la abordaremos mediante un análisis descriptivo básico, centrando el estudio estadístico principal en la **Neuropatía óptica hereditaria de Leber** ($n = 488$), que ofrece mayor robustez y especificidad biológica.
+2.  **Criterio de representatividad muestral y especificidad clínica**: tras eliminar las filas incompletas, obtuvimos una muestra final de **567 pacientes** (`79` con cáncer y `488` con neuropatía óptica). Debido a que la categoría *"Cancer"* agrupa múltiples tipos tumorales sin especificar el subtipo concreto y cuenta con un tamaño muestral reducido (*n = 79*), la abordaremos mediante un análisis descriptivo básico, centrando el estudio estadístico principal en la **Neuropatía óptica hereditaria de Leber** (*n = 488*), que ofrece mayor robustez y especificidad biológica.
 
 A nivel biomédico, ambas patologías representan modelos distintos de herencia y predisposición genética:
 
@@ -79,7 +79,7 @@ De las 45 variables originales, realizamos una criba para conservar las **7 vari
 | `Gender` | Categórica | Sexo biológico del paciente (*Male* / *Female*). |
 | `Genes.in.mother.s.side` | Categórica | Presencia de defectos genéticos heredados por vía materna (*Yes* / *No*). |
 | `Paternal.gene` | Categórica | Presencia de alteraciones genéticas en la línea familiar paterna (*Yes* / *No*). |
-| `Blood.cell.count..mcL.` | Numérica | Recuento total de células sanguíneas por microlitro ($\text{mcL}$). |
+| `Blood.cell.count..mcL.` | Numérica | Recuento total de células sanguíneas por microlitro (*mcL*). |
 | `White.Blood.cell.count..thousand.per.microliter.` | Numérica | Recuento de leucocitos o glóbulos blancos (miles por microlitro). |
 
 ### Cargar *Libraries* y *Dataset* limpio.
@@ -265,9 +265,8 @@ knitr::kable(tabla_herencia, align = "c", caption = "Tabla 3. Herencia materna f
 
 En la tabla de contingencia y el gráfico obtenida se observa que la mayoría de los pacientes no registra variantes en ninguno de los dos progenitores (**46 casos, 58,23 %**), mientras que cuando existe implicación genética esta suele presentarse de forma aislada: **20 pacientes (25,32 %)** presentan únicamente variante materna y **11 pacientes (13,92 %)** únicamente variante paterna. Por el contrario, la coincidencia simultánea de variantes maternas y paternas es minoritaria (**2 casos, 2,53 %**), lo que en el gráfico de proporciones se traduce en un porcentaje cercano al 9–10 % dentro del grupo con variante materna frente a aproximadamente un 19–20 % de variante paterna entre quienes no tienen variante materna.
 
-<details>
 
-<summary><strong> Ver salida completa de R: Fisher y chi-cuadrado</strong></summary>
+**Análisis de Fisher y Chi cuadrado**
 
 ```{r test_de_Fisher}
 fisher.test(tabla_herencia) 
@@ -277,11 +276,10 @@ fisher.test(tabla_herencia)
 chisq.test(tabla_herencia) 
 ```
 
-</details>
 
-Al evaluar estadísticamente esta relación, el bajo número de observaciones en la casilla conjunta (con una frecuencia esperada inferior a 5) utilizamos la **prueba exacta de Fisher**, aproyándonos en la prueba de **chi-cuadrado (**$\chi^2$).
+Al evaluar estadísticamente esta relación, el bajo número de observaciones en la casilla conjunta (con una frecuencia esperada inferior a 5) utilizamos la **prueba exacta de Fisher**, aproyándonos en la prueba de **chi-cuadrado**.
 
-Tanto la prueba exacta de Fisher ($p = 0,3338$, *odds ratio* $= 0,42$) como el contraste de chi-cuadrado ($p > 0,05$, con la correspondiente advertencia de R por baja frecuencia esperada) indican que no existe asociación estadísticamente significativa entre la herencia materna y la paterna en los pacientes con cáncer analizados.
+Tanto la prueba exacta de Fisher (*p = 0,3338*, *odds ratio* *= 0,42*) como el contraste de chi-cuadrado (*p > 0,05*, con la correspondiente advertencia de R por baja frecuencia esperada) indican que no existe asociación estadísticamente significativa entre la herencia materna y la paterna en los pacientes con cáncer analizados.
 
 #### Distribución del recuento de glóbulos blancos según los antecedentes genéticos.
 
