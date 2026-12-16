@@ -88,11 +88,11 @@ A continuación, cargamos los paquetes necesarios para realizar el informe adem�
 
 ```{r libraries}
 #Paquetes que usamos en todo el informe: 
-library(usethis)
-library(gitcreds)
+library(usethis) #configurar carpetas, archivos, licencias, pruebas, dependencias y Git 
+library(gitcreds) #consultar, guardar y borrar credenciales de Git
 library(ggplot2)#gráficos
 library(dplyr) #filrar y resumir datos
-library(knitr)
+library(knitr) #creación de tablas
 ```
 
 Importar dataset limpio (usamos row.names = 1 para eliminar la primera columna que no tiene información de nuestras variables).
@@ -842,17 +842,6 @@ La herramienta de inteligencia artificial empleada fue ***Muse Spark 1.3***, un 
 ::: {#refs}
 :::
 
-**Paquetes de R utilizados**
-
--   [@ggplot2]
-
--   [@dplyr]
-
--   [@knitr]
-
--   [@usethis]
-
--   [@gitcreds]
 
 # Información de la sesión.
 
