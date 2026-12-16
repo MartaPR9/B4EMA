@@ -124,11 +124,11 @@ Por ello, tiene sentido comprobar si los antecedentes genéticos maternos y pate
 
 **Hipótesis nula:**
 
-No existe relación estadísticamente significativa entre las variables edad, variantes en genes maternos y paternos, recuento de glóbulos blancos y células sanguíneas sobre el Cáncer.
+No existe relación estadísticamente significativa entre las variables del recuento de glóbulos blancos o las variantes maternas y paternas para estar relacionado con la enfermedad. 
 
 **Hipótesis alternativa:**
 
-Existe relación estadísticamente significativa entre las variables edad, variantes en genes maternos y paternos, recuento de glóbulos blancos y células sanguíneas sobre el Cáncer.
+Existe relación estadísticamente significativa entre las variables del recuento de glóbulos blancos o las variantes maternas y paternas para estar relacionado con la enfermedad. 
 
 ## Hipótesis para la Neuropatía Óptica Hereditaria de Leber:
 
